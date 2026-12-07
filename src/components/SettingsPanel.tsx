@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sun, Moon, Monitor, ExternalLink, Heart, Star } from 'lucide-react';
-import { Github } from './Icons';
+import { Github, BuyMeACoffee } from './Icons';
 import { type ThemeMode } from '../lib/storage';
 
 interface SettingsPanelProps {
@@ -87,7 +87,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <div className="dt-about-row">
             <span className="dt-about-label">DeTube</span>
             <span className="dt-about-value">
-              v{typeof chrome !== 'undefined' && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '3.5.0'}
+              v{typeof chrome !== 'undefined' && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '3.5.1'}
             </span>
           </div>
           <div className="dt-about-row">
@@ -161,17 +161,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </button>
           </div>
 
-          {/* Buy Me Coffee */}
+          {/* Buy Me a Coffee */}
           <div className="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--dt-surface-raised)] border border-[var(--dt-border)] transition-transform duration-150 hover:-translate-y-0.5">
             <div className="flex items-center gap-2 min-w-0">
               <Heart size={14} className="text-red-500 animate-pulse shrink-0" />
               <span className="text-[12px] text-[var(--dt-text-secondary)]">Enjoy DeTube?</span>
             </div>
             <button
-              className="flex items-center gap-1 px-3 py-1.5 rounded-[6px] bg-[var(--dt-accent)] text-white hover:opacity-90 active:scale-95 transition-all duration-150 cursor-pointer border-none text-[11px] font-medium shadow-sm shrink-0"
-              onClick={() => openLink('https://ko-fi.com/P0R02009G7')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#FFDD00] text-[#000000] border border-[#000000] hover:brightness-95 active:scale-95 transition-all duration-150 cursor-pointer text-[11px] font-semibold shadow-sm shrink-0"
+              onClick={() => openLink('https://buymeacoffee.com/thanshi26')}
             >
-              Buy Me Coffee <ExternalLink size={10} />
+              <BuyMeACoffee size={13} />
+              Buy me a coffee
+              <ExternalLink size={10} />
             </button>
           </div>
         </div>

@@ -1,6 +1,33 @@
 import { SETTING_REGISTRY, ALL_SETTING_KEYS, buildDefaults } from './config';
 
 // ---------------------------------------------------------------------------
+// Local Date Helpers (avoids UTC midnight reset bugs)
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the local calendar date formatted as YYYY-MM-DD.
+ */
+export function getLocalDateString(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Returns true if `today` (YYYY-MM-DD) is the local calendar day immediately
+ * following `prev` (YYYY-MM-DD).
+ */
+export function isConsecutiveDay(prev: string, today: string): boolean {
+  if (!prev || !today) return false;
+  const [py, pm, pd] = prev.split('-').map(Number);
+  if (!py || !pm || !pd) return false;
+  // Construct at local noon to avoid DST midnight edge cases
+  const next = new Date(py, pm - 1, pd + 1, 12, 0, 0, 0);
+  return getLocalDateString(next) === today;
+}
+
+// ---------------------------------------------------------------------------
 // Focus / Blocking Mode
 // ---------------------------------------------------------------------------
 

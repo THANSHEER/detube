@@ -17,7 +17,7 @@ async function setupMockChrome(page: any, initialStore: Record<string, any> = {}
 
     (window as any).chrome = {
       runtime: {
-        getManifest: () => ({ version: '3.4.0', name: 'DeTube' }),
+        getManifest: () => ({ version: '3.5.1', name: 'DeTube' }),
         lastError: null,
         sendMessage: (_msg: any, cb?: Function) => cb && cb({ ok: true }),
         onMessage: { addListener: () => {} },
@@ -250,7 +250,7 @@ test.describe('DeTube Popup UI Styling & Conflict Tests', () => {
     await expect(page.locator('.dt-limit-row')).toBeVisible();
   });
 
-  test('6. Settings Panel renders dynamic version 3.4.0 and about links properly', async ({ page }) => {
+  test('6. Settings Panel renders dynamic version 3.5.1 and about links properly', async ({ page }) => {
     await setupMockChrome(page);
     await page.goto('http://localhost:4173/');
     await page.waitForSelector('.dt-popup');
@@ -260,13 +260,13 @@ test.describe('DeTube Popup UI Styling & Conflict Tests', () => {
     await settingsBtn.click();
     await page.waitForSelector('.dt-settings-panel');
 
-    // Verify version display is v3.4.0
-    const versionEl = page.locator('.dt-about-value:has-text("v3.4.0")');
+    // Verify version display is v3.5.1
+    const versionEl = page.locator('.dt-about-value:has-text("v3.5.1")');
     await expect(versionEl).toBeVisible();
 
-    // Verify Support Star Repo and Ko-fi buttons are visible and styled
+    // Verify Support Star Repo and Buy me a coffee buttons are visible and styled
     await expect(page.locator('button:has-text("Star Repo")')).toBeVisible();
-    await expect(page.locator('button:has-text("Buy Me Coffee")')).toBeVisible();
+    await expect(page.locator('button:has-text("Buy me a coffee")')).toBeVisible();
   });
 
 });

@@ -49,3 +49,29 @@ export const Youtube: React.FC<IconProps> = ({
     <path d="m10 15 5-3-5-3z" />
   </svg>
 );
+
+export const BuyMeACoffee: React.FC<IconProps> = ({
+  size = 14,
+  className = '',
+  strokeWidth = 1.8,
+}) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#000000"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M6 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z" fill="#ffffff" />
+    <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" />
+    <path d="M9 3v2" />
+    <path d="M12 3v2" />
+    <path d="M15 3v2" />
+  </svg>
+);

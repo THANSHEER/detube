@@ -1,6 +1,6 @@
 # Privacy Policy for DeTube
 
-**Last Updated:** August 12, 2026
+**Last Updated:** December 7, 2026
 
 DeTube is an open-source browser extension developed by [GeekStash.dev](https://geekstash.dev) designed to provide a distraction-free YouTube experience. This Privacy Policy outlines how we handle your information and protect your privacy.
 
@@ -23,10 +23,10 @@ DeTube operates entirely on your local device. The extension requires certain br
 
 ## 4. External Links & Third-Party Services
 
-DeTube includes an optional **"Buy Me Coffee"** donation button that links to [Ko-fi](https://ko-fi.com) for voluntary support.
+DeTube includes an optional **"Buy me a coffee"** donation button that links to [Buy Me a Coffee](https://buymeacoffee.com/thanshi26) for voluntary support.
 
-- **No data collection by DeTube:** Clicking the button is completely optional and does not send any of your personal data to Ko-fi through the extension.
-- **Ko-fi's Privacy Policy applies:** When you visit Ko-fi's website, their [privacy policy](https://ko-fi.com/privacy) governs any data you provide directly to them (such as payment or contact information).
+- **No data collection by DeTube:** Clicking the button is completely optional and does not send any of your personal data to Buy Me a Coffee through the extension.
+- **Buy Me a Coffee's Privacy Policy applies:** When you visit Buy Me a Coffee's website, their [privacy policy](https://www.buymeacoffee.com/privacy-policy) governs any data you provide directly to them (such as payment or contact information).
 - **Optional feature:** Donating is entirely voluntary and not required to use DeTube.
 
 The extension does not track, log, or collect information about whether you click the donation link.

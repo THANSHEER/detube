@@ -8,7 +8,7 @@
 
 **DeTube** is an open-source browser extension that provides distraction-free YouTube by letting users hide individual UI elements. It supports Chrome (MV3), Firefox (MV3), Edge, Safari (MV3), Arc, Brave, and Opera.
 
-- **Version:** 3.5.0
+- **Version:** 3.5.1
 - **Repo:** [github.com/THANSHEER/detube](https://github.com/THANSHEER/detube)
 - **By:** [GeekStash.dev](https://geekstash.dev)
 - **Popup size:** 370×490px fixed (responsive for mobile)
@@ -255,4 +255,4 @@ for size in 16 32 48 128; do
 done
 ```
 
-_Last updated: 2026-11-04 — v3.5.0_
+_Last updated: 2026-12-07 — v3.5.1_

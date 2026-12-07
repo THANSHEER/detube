@@ -16,8 +16,8 @@
   <a href="https://github.com/THANSHEER/detube/stargazers">
     <img src="https://img.shields.io/github/stars/THANSHEER/detube?style=for-the-badge&color=ff0000&labelColor=181717" alt="GitHub stars" />
   </a>
-  <a href="https://ko-fi.com/P0R02009G7">
-    <img src="https://img.shields.io/badge/%E2%98%95%20Support-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=181717" alt="Support on Ko-fi" />
+  <a href="https://buymeacoffee.com/thanshi26">
+    <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20Me%20a%20Coffee-thanshi26-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black&labelColor=181717" alt="Buy Me a Coffee" />
   </a>
 </p>
 
@@ -38,7 +38,7 @@
 
 <p align="center">
   <a href="https://github.com/THANSHEER/detube">
-    <img src="https://img.shields.io/badge/version-3.4.0-blue.svg" alt="Version" />
+    <img src="https://img.shields.io/badge/version-3.5.1-blue.svg" alt="Version" />
   </a>
   <a href="https://react.dev/">
     <img src="https://img.shields.io/badge/built%20with-React-61DAFB.svg?logo=react" alt="Built with React" />
@@ -55,7 +55,7 @@
 </p>
 
 <p align="center">
-  🌟 <strong>Love DeTube?</strong> Please consider giving us a <a href="https://github.com/THANSHEER/detube/stargazers"><strong>Star on GitHub</strong></a> or <a href="https://ko-fi.com/P0R02009G7"><strong>supporting on Ko-fi</strong></a> — it takes just 2 seconds and helps more people discover distraction-free YouTube!
+  🌟 <strong>Love DeTube?</strong> Please consider giving us a <a href="https://github.com/THANSHEER/detube/stargazers"><strong>Star on GitHub</strong></a> or <a href="https://buymeacoffee.com/thanshi26"><strong>buying me a coffee</strong></a> — it takes just 2 seconds and helps more people discover distraction-free YouTube!
 </p>
 
 <p align="center">
@@ -151,8 +151,8 @@ If DeTube has improved your focus and productivity, here are quick ways you can 
 - 📢 **Spread the word:** Share DeTube with friends, colleagues, or on [Twitter/X](https://twitter.com), [Reddit](https://reddit.com), and [LinkedIn](https://linkedin.com).
 - ☕ **Buy me a coffee:** If you'd like to fuel ongoing development and new features:
   <br/>
-  <a href="https://ko-fi.com/P0R02009G7">
-    <img src="https://storage.ko-fi.com/cdn/kofi3.png?v=3" alt="Buy Me A Coffee at ko-fi.com" height="36" />
+  <a href="https://buymeacoffee.com/thanshi26">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36" />
   </a>
 - 🐛 **Report bugs & suggest features:** Open a [GitHub Issue](https://github.com/THANSHEER/detube/issues) or join the discussions!
 
