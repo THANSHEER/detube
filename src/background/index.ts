@@ -1,4 +1,4 @@
-import { DeTubeStorage, DeTubeFocus, type FocusConfig } from '../lib/storage';
+import { DeTubeStorage, DeTubeFocus, getLocalDateString, isConsecutiveDay, type FocusConfig } from '../lib/storage';
 
 const ALARM_TICK = 'detube-tick';
 
@@ -43,7 +43,7 @@ async function refreshBadge(): Promise<void> {
   }
 
   if (config.blockingMode === 'daily-limit') {
-    const today = getTodayDate();
+    const today = getLocalDateString();
     const usedSec = config.dailyResetDate === today ? config.dailyUsedSeconds : 0;
     const remainingSec = config.dailyLimitMinutes * 60 - usedSec;
     if (remainingSec > 0) {
@@ -59,17 +59,6 @@ async function refreshBadge(): Promise<void> {
 // ---------------------------------------------------------------------------
 // Date / schedule helpers
 // ---------------------------------------------------------------------------
-
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0];
-}
-
-function isConsecutiveDay(prev: string, today: string): boolean {
-  if (!prev) return false;
-  const p = new Date(prev);
-  p.setDate(p.getDate() + 1);
-  return p.toISOString().split('T')[0] === today;
-}
 
 function isScheduleNowActive(config: FocusConfig): boolean {
   if (!config.scheduleEnabled) return false;
@@ -103,7 +92,7 @@ async function onTick(): Promise<void> {
     DeTubeFocus.getStats(),
   ]);
 
-  const today = getTodayDate();
+  const today = getLocalDateString();
 
   // Daily usage reset
   if (config.dailyResetDate !== today) {
@@ -169,7 +158,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         DeTubeFocus.getConfig(),
         DeTubeStorage.getSettings(),
       ]);
-      const today = getTodayDate();
+      const today = getLocalDateString();
       const currentUsed = config.dailyResetDate === today ? config.dailyUsedSeconds : 0;
       const newUsed = currentUsed + seconds;
       await DeTubeFocus.saveConfig({ dailyUsedSeconds: newUsed, dailyResetDate: today });

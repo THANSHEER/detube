@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import {
   DeTubeFocus,
+  getLocalDateString,
   type FocusConfig, type FocusStats, type BlockingMode,
   FOCUS_DEFAULTS, STATS_DEFAULTS,
 } from '../lib/storage';
@@ -169,7 +170,7 @@ export const FocusPanel: React.FC<FocusPanelProps> = ({ onSetEnabled }) => {
     await onSetEnabled(next ? isScheduleActive({ ...config, scheduleEnabled: true }) : false);
   };
 
-  const today    = new Date().toISOString().split('T')[0];
+  const today    = getLocalDateString();
   const usedSec  = config.dailyResetDate === today ? config.dailyUsedSeconds : 0;
   const usedMin  = Math.floor(usedSec / 60);
   const leftMin  = Math.max(0, config.dailyLimitMinutes - usedMin);

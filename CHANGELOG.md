@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.5.1] - 2026-12-07
+
+### Fixes
+- **Local Midnight Reset & Streak Calculation**: Replaced UTC `toISOString()` date formatting with local calendar date helpers (`getLocalDateString` and `isConsecutiveDay`) across the background service worker and Focus panel so daily usage limits and focus streaks reset accurately at the user's local midnight (including DST-safe streak checks).
+
+### Changes
+- **Buy Me a Coffee Support**: Replaced Ko-fi donation links and badges with an MV3-compliant Buy Me a Coffee button (`https://buymeacoffee.com/thanshi26`) in Settings, README, and Privacy Policy.
+
 ## [3.5.0] - 2026-11-04
 
 ### Features & Mobile Availability
@@ -143,7 +151,8 @@ All notable changes to this project will be documented in this file.
 - **Content Filtering**: Basic controls to customize what you see on YouTube
 - Basic interface for enabling/disabling filters
 
-[Unreleased]: https://github.com/THANSHEER/detube/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/THANSHEER/detube/compare/v3.5.1...HEAD
+[3.5.1]: https://github.com/THANSHEER/detube/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/THANSHEER/detube/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/THANSHEER/detube/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/THANSHEER/detube/compare/v3.2.2...v3.3.0
