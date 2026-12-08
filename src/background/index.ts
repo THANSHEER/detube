@@ -51,6 +51,10 @@ async function refreshBadge(): Promise<void> {
       setBadge(formatBadgeMins(mins).slice(0, 4), '#6366f1');
       return;
     }
+    if (config.dailyLimitAction === 'lock-youtube') {
+      setBadge('0m', '#ef4444');
+      return;
+    }
   }
 
   setBadge('', '#6366f1');
@@ -135,10 +139,10 @@ async function onTick(): Promise<void> {
     }
   }
 
-  // Daily limit mode: auto-disable when exceeded
+  // Daily limit mode: enforce action when exceeded
   if (config.blockingMode === 'daily-limit' && settings.enabled) {
     const usedSec = config.dailyResetDate === today ? config.dailyUsedSeconds : 0;
-    if (usedSec >= config.dailyLimitMinutes * 60) {
+    if (usedSec >= config.dailyLimitMinutes * 60 && config.dailyLimitAction === 'disable-extension') {
       await DeTubeStorage.saveSettings({ enabled: false });
     }
   }
@@ -165,8 +169,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
       if (config.blockingMode === 'daily-limit' && settings.enabled) {
         if (newUsed >= config.dailyLimitMinutes * 60) {
-          await DeTubeStorage.saveSettings({ enabled: false });
-          setBadge('', '#71717a');
+          if (config.dailyLimitAction === 'disable-extension') {
+            await DeTubeStorage.saveSettings({ enabled: false });
+            setBadge('', '#71717a');
+          } else {
+            setBadge('0m', '#ef4444');
+          }
         } else {
           await refreshBadge();
         }
@@ -198,6 +206,18 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 // ---------------------------------------------------------------------------
+// Keyboard shortcut listener (toggle-detube command)
+// ---------------------------------------------------------------------------
+
+if (typeof chrome.commands !== 'undefined' && chrome.commands.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== 'toggle-detube') return;
+    const settings = await DeTubeStorage.getSettings();
+    await DeTubeStorage.saveSettings({ enabled: !settings.enabled });
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
 
@@ -218,8 +238,8 @@ init().catch((err) => console.error('DeTube: Background init error', err));
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
-    chrome.tabs.create({ url: 'https://geekstash.dev/detube/thanks' });
-    chrome.runtime.setUninstallURL('https://geekstash.dev/detube/uninstall');
+    chrome.tabs.create({ url: 'https://thansheer.github.io/detube/thanks.html' });
+    chrome.runtime.setUninstallURL('https://thansheer.github.io/detube/uninstall.html');
   }
 
   if (details.reason === 'install' || details.reason === 'update') {

@@ -20,3 +20,23 @@ html.dt-hide-shorts-section ytm-reel-shelf-renderer,
 html.dt-hide-shorts-section [aria-label="Shorts"] {
   display: none !important;
 }
+
+/* Hide Promoted & Extra Shelves */
+html.dt-hide-home-feed-ads ytd-ad-slot-renderer,
+html.dt-hide-home-feed-ads ytd-promoted-sparkles-web-renderer,
+html.dt-hide-home-feed-ads ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+html.dt-hide-home-feed-ads ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer),
+html.dt-hide-home-feed-ads ytm-promoted-sparkles-web-renderer,
+html.dt-hide-home-feed-ads ytm-ad-slot-renderer {
+  display: none !important;
+}
+
+/* Hide Search Clutter & Shorts Shelves */
+html.dt-hide-search-shorts ytd-search ytd-reel-shelf-renderer,
+html.dt-hide-search-shorts ytd-search grid-shelf-view-model,
+html.dt-hide-search-shorts ytd-search ytd-shelf-renderer,
+html.dt-hide-search-shorts ytd-search ytd-horizontal-card-list-renderer,
+html.dt-hide-search-shorts ytm-search ytm-reel-shelf-renderer,
+html.dt-hide-search-shorts ytm-search ytm-shelf-renderer {
+  display: none !important;
+}

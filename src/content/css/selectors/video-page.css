@@ -67,6 +67,22 @@ html.dt-hide-comments ytm-comments-entry-point-teaser-renderer {
   display: none !important;
 }
 
+/* Hide Live Chat */
+html.dt-hide-live-chat #chat-container,
+html.dt-hide-live-chat ytd-live-chat-frame,
+html.dt-hide-live-chat #chat,
+html.dt-hide-live-chat ytm-live-chat-renderer {
+  display: none !important;
+}
+
+/* Hide Views & Upload Date */
+html.dt-hide-video-meta #info-container #info,
+html.dt-hide-video-meta ytd-watch-info-text,
+html.dt-hide-video-meta #view-count,
+html.dt-hide-video-meta .ytm-slim-video-information-renderer .secondary-text {
+  display: none !important;
+}
+
 /* Hide Related Videos - Updated selector */
 html.dt-hide-related-videos #secondary #related,
 html.dt-hide-related-videos ytd-watch-next-results,
@@ -77,6 +93,21 @@ html.dt-hide-related-videos ytm-item-section-renderer {
 /* Hide End Screen Suggestions */
 html.dt-hide-end-screen-suggestions .videowall-endscreen,
 html.dt-hide-end-screen-suggestions .ytp-ce-element {
+  display: none !important;
+}
+
+/* Hide Player Autoplay Toggle */
+html.dt-hide-player-autoplay .ytp-autonav-toggle-button-container,
+html.dt-hide-player-autoplay .ytp-button[data-tooltip-target-id="ytp-autonav-toggle-button"],
+html.dt-hide-player-autoplay ytm-autonav-toggle-button-renderer {
+  display: none !important;
+}
+
+/* Hide Info Cards & Pause Overlay */
+html.dt-hide-player-info-cards .ytp-cards-button,
+html.dt-hide-player-info-cards .ytp-cards-teaser,
+html.dt-hide-player-info-cards .ytp-ce-covering-overlay,
+html.dt-hide-player-info-cards .ytp-pause-overlay {
   display: none !important;
 }
 

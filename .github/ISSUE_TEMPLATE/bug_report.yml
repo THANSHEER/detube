@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a YouTube selector, UI layout, or Focus Mode issue in DeTube
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! You can also pre-fill this form directly from **DeTube → Settings → Report Bug**.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Element not hiding
+        - Layout / UI issue
+        - Focus / Timer
+        - Shorts redirect
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / Steps to Reproduce
+      description: Tell us what happened, what you expected, and which YouTube page you were on.
+      placeholder: "1. Go to youtube.com/watch?v=...\n2. Enable 'Hide Live Chat'\n3. Live chat is still visible"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & Version
+      placeholder: "e.g., Chrome 130 / Firefox 132 / Safari 18"
+  - type: input
+    id: version
+    attributes:
+      label: DeTube Version
+      placeholder: "e.g., 3.6.0"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Active Toggles / Diagnostics (optional)
+      description: Paste diagnostic output from DeTube's Report Bug button if applicable (no personal data).

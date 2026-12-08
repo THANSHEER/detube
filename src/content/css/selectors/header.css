@@ -1,6 +1,12 @@
 /* Header & Global Navigation */
 
-
+/* Hide YouTube Logo */
+html.dt-hide-youtube-logo #logo,
+html.dt-hide-youtube-logo ytd-topbar-logo-renderer,
+html.dt-hide-youtube-logo .ytm-logo-link,
+html.dt-hide-youtube-logo ytm-home-logo {
+  display: none !important;
+}
 
 /* Hide Search Bar - Multiple selectors for different layouts */
 html.dt-hide-search #center,

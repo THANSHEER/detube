@@ -96,6 +96,15 @@ export const SETTING_REGISTRY: SettingDefinition[] = [
   // HEADER
   // =========================================================================
   {
+    key: 'hideYouTubeLogo',
+    cssClass: 'dt-hide-youtube-logo',
+    category: 'header',
+    section: 'header-controls',
+    defaultValue: false,
+    label: 'Hide YouTube Logo',
+    icon: 'Youtube',
+  },
+  {
     key: 'hideSearch',
     cssClass: 'dt-hide-search',
     category: 'header',
@@ -476,6 +485,33 @@ export const SETTING_REGISTRY: SettingDefinition[] = [
     label: 'Hide Shorts Shelf',
     icon: 'Zap',
   },
+  {
+    key: 'hideHomeFeedAds',
+    cssClass: 'dt-hide-home-feed-ads',
+    category: 'homepage',
+    section: 'homepage-feed',
+    defaultValue: false,
+    label: 'Hide Promoted & Extra Shelves',
+    icon: 'Ban',
+  },
+  {
+    key: 'hideSearchShorts',
+    cssClass: 'dt-hide-search-shorts',
+    category: 'homepage',
+    section: 'homepage-feed',
+    defaultValue: false,
+    label: 'Hide Search Clutter & Shorts',
+    icon: 'Search',
+  },
+  {
+    key: 'blurThumbnails',
+    cssClass: 'dt-blur-thumbnails',
+    category: 'homepage',
+    section: 'homepage-feed',
+    defaultValue: false,
+    label: 'Blur Video Thumbnails',
+    icon: 'EyeOff',
+  },
 
   // =========================================================================
   // VIDEO PAGE — Layout & Player
@@ -515,6 +551,24 @@ export const SETTING_REGISTRY: SettingDefinition[] = [
     defaultValue: false,
     label: 'Hide End Screen Cards',
     icon: 'PlayCircle',
+  },
+  {
+    key: 'hidePlayerAutoplay',
+    cssClass: 'dt-hide-player-autoplay',
+    category: 'videopage',
+    section: 'video-layout',
+    defaultValue: false,
+    label: 'Hide Player Autoplay Toggle',
+    icon: 'Repeat',
+  },
+  {
+    key: 'hidePlayerInfoCards',
+    cssClass: 'dt-hide-player-info-cards',
+    category: 'videopage',
+    section: 'video-layout',
+    defaultValue: false,
+    label: 'Hide Info Cards & Pause Overlay',
+    icon: 'Info',
   },
 
   // =========================================================================
@@ -586,6 +640,24 @@ export const SETTING_REGISTRY: SettingDefinition[] = [
     defaultValue: false,
     label: 'Hide Comments',
     icon: 'MessageSquare',
+  },
+  {
+    key: 'hideLiveChat',
+    cssClass: 'dt-hide-live-chat',
+    category: 'videopage',
+    section: 'video-content',
+    defaultValue: false,
+    label: 'Hide Live Chat',
+    icon: 'MessageSquare',
+  },
+  {
+    key: 'hideVideoMeta',
+    cssClass: 'dt-hide-video-meta',
+    category: 'videopage',
+    section: 'video-content',
+    defaultValue: false,
+    label: 'Hide Views & Upload Date',
+    icon: 'BarChart2',
   },
 
   // =========================================================================
@@ -723,6 +795,15 @@ export const SETTING_REGISTRY: SettingDefinition[] = [
   // =========================================================================
   // SHORTS PAGE
   // =========================================================================
+  {
+    key: 'redirectShorts',
+    cssClass: 'dt-redirect-shorts',
+    category: 'shortspage',
+    section: 'shorts-player',
+    defaultValue: false,
+    label: 'Redirect Shorts to Video',
+    icon: 'ArrowRightLeft',
+  },
   {
     key: 'hideShortsAutoplay',
     cssClass: 'dt-hide-shorts-autoplay',
@@ -865,3 +946,81 @@ export function getSectionsForCategory(category: SettingCategory): SettingSectio
   }
   return sections;
 }
+
+// ---------------------------------------------------------------------------
+// Quick Focus Presets
+// ---------------------------------------------------------------------------
+
+export interface FocusPreset {
+  id: string;
+  label: string;
+  description: string;
+  rules: Record<string, boolean>;
+}
+
+export const FOCUS_PRESETS: FocusPreset[] = [
+  {
+    id: 'minimal',
+    label: 'Minimal',
+    description: 'Clean feed & distraction-free watch page',
+    rules: {
+      hideHomeRecommendations: true,
+      hideShortsSection: true,
+      hideHomeFeedAds: true,
+      hideRelatedVideos: true,
+      hideComments: true,
+      hideEndScreenSuggestions: true,
+      hideShorts: true,
+    },
+  },
+  {
+    id: 'study',
+    label: 'Study',
+    description: 'Centered player, zero distractions & notifications',
+    rules: {
+      hideNotifications: true,
+      hideSuggestContent: true,
+      hideHomeRecommendations: true,
+      hideShortsSection: true,
+      hideHomeFeedAds: true,
+      hideSearchShorts: true,
+      centerPlayer: true,
+      hideRelatedVideos: true,
+      hideEndScreenSuggestions: true,
+      hidePlayerAutoplay: true,
+      hidePlayerInfoCards: true,
+      hideComments: true,
+      hideLiveChat: true,
+      hideShorts: true,
+      redirectShorts: true,
+    },
+  },
+  {
+    id: 'search-only',
+    label: 'Search Only',
+    description: 'Keep search; hide recommendations & side shelves',
+    rules: {
+      hideSuggestContent: true,
+      hideExploreCategories: true,
+      hideMoreFromYoutube: true,
+      hideHomeRecommendations: true,
+      hideShortsSection: true,
+      hideHomeFeedAds: true,
+      hideSearchShorts: true,
+      hideRelatedVideos: true,
+      hideShorts: true,
+    },
+  },
+  {
+    id: 'zero-shorts',
+    label: 'Zero Shorts',
+    description: 'Remove Shorts everywhere & redirect to watch view',
+    rules: {
+      hideShorts: true,
+      hideShortsSection: true,
+      hideSearchShorts: true,
+      hideChannelShorts: true,
+      redirectShorts: true,
+    },
+  },
+];

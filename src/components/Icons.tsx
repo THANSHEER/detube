@@ -70,8 +70,8 @@ export const BuyMeACoffee: React.FC<IconProps> = ({
   >
     <path d="M6 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z" fill="#ffffff" />
     <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" />
-    <path d="M9 3v2" />
-    <path d="M12 3v2" />
-    <path d="M15 3v2" />
+    <path className="dt-coffee-steam dt-coffee-steam-1" d="M9 3v2" />
+    <path className="dt-coffee-steam dt-coffee-steam-2" d="M12 3v2" />
+    <path className="dt-coffee-steam dt-coffee-steam-3" d="M15 3v2" />
   </svg>
 );

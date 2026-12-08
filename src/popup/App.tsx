@@ -1,8 +1,18 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { DeTubeStorage, DeTubeTheme, Settings, DEFAULTS, type ThemeMode } from '../lib/storage';
+import {
+  DeTubeStorage,
+  DeTubeTheme,
+  DeTubeFocus,
+  FOCUS_DEFAULTS,
+  Settings,
+  DEFAULTS,
+  type ThemeMode,
+  type FocusConfig,
+} from '../lib/storage';
 import {
   SETTING_REGISTRY,
   SECTION_TITLES,
+  ALL_SETTING_KEYS,
   getSectionsForCategory,
   type SettingCategory,
   type SettingSection,
@@ -55,10 +65,18 @@ import {
   Flag,
   AlignVerticalSpaceAround,
   X,
+  Ban,
+  EyeOff,
+  Repeat,
+  Info,
+  BarChart2,
+  ArrowRightLeft,
+  Bug,
+  ExternalLink,
   type LucideIcon,
 } from 'lucide-react';
 
-import { Youtube } from '../components/Icons';
+import { Youtube, BuyMeACoffee } from '../components/Icons';
 
 import { Header } from '../components/Header';
 import { NavRail, type NavTab } from '../components/NavRail';
@@ -127,6 +145,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Flag,
   AlignVerticalSpaceAround,
   Scissors,
+  Ban,
+  EyeOff,
+  Repeat,
+  Info,
+  BarChart2,
+  ArrowRightLeft,
 };
 
 function resolveIcon(name: string): LucideIcon {
@@ -180,6 +204,9 @@ const App: React.FC = () => {
   const [browser, setBrowser] = useState<string>('chrome');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearching, setIsSearching] = useState<boolean>(false);
+  const [focusConfig, setFocusConfig] = useState<FocusConfig>(FOCUS_DEFAULTS);
+  const [activeChannel, setActiveChannel] = useState<{ id: string; label: string } | null>(null);
+  const [activePageUrl, setActivePageUrl] = useState<string>('');
 
   // ── Apply theme to <html> whenever it changes ──────────────
   useEffect(() => {
@@ -206,6 +233,18 @@ const App: React.FC = () => {
       } catch { /* ignore */ }
     });
 
+    DeTubeFocus.getConfig().then(setFocusConfig);
+    DeTubeFocus.onFocusChanged(setFocusConfig);
+    DeTubeStorage.onChanged((changes) => {
+      setSettings((prev) => {
+        const next = { ...prev, ...changes } as Settings;
+        try {
+          localStorage.setItem('detube_settings', JSON.stringify(next));
+        } catch { /* ignore */ }
+        return next;
+      });
+    });
+
     // Detect the build-time browser from data-browser attribute
     const detectedBrowser = document.documentElement.getAttribute('data-browser') || 'chrome';
     setBrowser(detectedBrowser);
@@ -214,6 +253,7 @@ const App: React.FC = () => {
     const handleActiveTab = (currentTab?: chrome.tabs.Tab) => {
       if (!currentTab?.id) return;
       const url = currentTab.url || '';
+      setActivePageUrl(url);
       if (url.includes('youtube.com')) {
         // Auto-switch popup tab based on current YouTube page
         let targetTab: SettingCategory | null = null;
@@ -246,6 +286,13 @@ const App: React.FC = () => {
           if (chrome.runtime.lastError) return;
           if (response && typeof response.isLoggedIn === 'boolean') {
             setIsLoggedIn(response.isLoggedIn);
+          }
+        });
+
+        chrome.tabs.sendMessage(currentTab.id, { action: 'getChannelInfo' }, (response) => {
+          if (chrome.runtime.lastError) return;
+          if (response?.channel) {
+            setActiveChannel(response.channel);
           }
         });
       }
@@ -341,6 +388,45 @@ const App: React.FC = () => {
     await DeTubeStorage.saveSettings(DEFAULTS);
   };
 
+  const handleToggleSection = async (section: SettingSection, enableAll: boolean) => {
+    const patch: Partial<Settings> = {};
+    for (const def of SETTING_REGISTRY) {
+      if (def.section === section && isVisibleForLogin(def)) {
+        (patch as Record<string, boolean>)[def.key] = enableAll;
+      }
+    }
+    const updated = { ...settings, ...patch } as Settings;
+    setSettings(updated);
+    try {
+      localStorage.setItem('detube_settings', JSON.stringify(updated));
+    } catch { /* ignore */ }
+    await DeTubeStorage.saveSettings(patch);
+  };
+
+  const handleApplyPreset = async (rules: Record<string, boolean>) => {
+    const next: Record<string, boolean> = { ...DEFAULTS, enabled: true };
+    for (const k of ALL_SETTING_KEYS) {
+      next[k] = !!rules[k];
+    }
+    const updated = next as Settings;
+    setSettings(updated);
+    try {
+      localStorage.setItem('detube_settings', JSON.stringify(updated));
+    } catch { /* ignore */ }
+    await DeTubeStorage.saveSettings(updated);
+  };
+
+  const strictUnlockRequired = useMemo(() => {
+    if (!settings.enabled || !focusConfig.strictMode) return false;
+    if (focusConfig.blockingMode === 'timer' && focusConfig.timerEndTime && focusConfig.timerEndTime > Date.now()) {
+      return true;
+    }
+    if (focusConfig.blockingMode === 'schedule' && focusConfig.scheduleEnabled) {
+      return true;
+    }
+    return false;
+  }, [settings.enabled, focusConfig]);
+
   // ── Active rule counts per tab category ────────────────────
   const activeCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -410,6 +496,7 @@ const App: React.FC = () => {
           title={SECTION_TITLES[section]}
           activeCount={activeCount}
           totalCount={totalCount}
+          onToggleSection={(enableAll) => handleToggleSection(section, enableAll)}
         />
 
         {/* Grouped section container */}
@@ -448,6 +535,40 @@ const App: React.FC = () => {
     );
   };
 
+  const openExternal = (url: string) => {
+    if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
+      chrome.tabs.create({ url });
+    } else {
+      window.open(url, '_blank');
+    }
+  };
+
+  const handleQuickBugReport = () => {
+    const manifestVersion =
+      typeof chrome !== 'undefined' && chrome.runtime?.getManifest
+        ? chrome.runtime.getManifest().version
+        : '3.6.0';
+    const activeKeys = ALL_SETTING_KEYS.filter(
+      (k) => (settings as Record<string, boolean>)[k]
+    );
+    const diagnostics = [
+      `DeTube Version: v${manifestVersion}`,
+      `Browser Target: ${browser}`,
+      `Extension Enabled: ${settings.enabled ? 'Yes' : 'No'}`,
+      `Active Toggles (${activeKeys.length}): ${activeKeys.length > 0 ? activeKeys.join(', ') : 'None'}`,
+    ].join('\n');
+
+    const params = new URLSearchParams({
+      template: 'bug_report.yml',
+      labels: 'bug',
+      title: '[Bug]: ',
+      browser,
+      version: `v${manifestVersion}`,
+      diagnostics,
+    });
+    openExternal(`https://github.com/THANSHEER/detube/issues/new?${params.toString()}`);
+  };
+
   // ── Render ─────────────────────────────────────────────────
   return (
     <div className="dt-popup animate-popup-open">
@@ -458,6 +579,7 @@ const App: React.FC = () => {
           enabled={settings.enabled}
           onToggle={() => handleToggle('enabled')}
           isSearching={isSearching}
+          strictUnlockRequired={strictUnlockRequired}
           onToggleSearch={() => {
             setIsSearching((prev) => {
               if (prev) setSearchQuery('');
@@ -474,7 +596,7 @@ const App: React.FC = () => {
             <Search size={13} className="text-[var(--dt-text-muted)] shrink-0" strokeWidth={2} />
             <input
               type="text"
-              placeholder="Search 70+ settings... (e.g. comments, shorts)"
+              placeholder={`Search ${ALL_SETTING_KEYS.length} settings... (e.g. comments, shorts)`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -593,10 +715,25 @@ const App: React.FC = () => {
                 onThemeChange={handleThemeChange}
                 browser={browser}
                 onResetDefaults={handleResetDefaults}
+                settings={settings}
+                activePageUrl={activePageUrl}
+                onImported={({ settings: importedSettings, theme: importedTheme }) => {
+                  setSettings(importedSettings);
+                  setTheme(importedTheme);
+                  try {
+                    localStorage.setItem('detube_settings', JSON.stringify(importedSettings));
+                    localStorage.setItem('detube_theme', importedTheme);
+                  } catch { /* ignore */ }
+                }}
               />
             ) : activeTab === 'focus' ? (
               <div className="dt-focus-panel animate-tab-enter">
-                <FocusPanel onSetEnabled={handleSetEnabled} />
+                <FocusPanel
+                  onSetEnabled={handleSetEnabled}
+                  settings={settings}
+                  onApplyPreset={handleApplyPreset}
+                  activeChannel={activeChannel}
+                />
               </div>
             ) : (
               <main key={activeTab} className="dt-body animate-tab-enter space-y-3">
@@ -606,6 +743,31 @@ const App: React.FC = () => {
           </>
         )}
       </div>
+
+      {/* Dedicated Footer — Support & Quick Bug Report */}
+      <footer className="dt-footer-area">
+        <button
+          type="button"
+          onClick={handleQuickBugReport}
+          className="dt-footer-bug-btn"
+          title="Report a bug on GitHub Issues"
+        >
+          <Bug size={11} strokeWidth={2} />
+          <span>Report bug</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openExternal('https://buymeacoffee.com/thanshi26')}
+          className="dt-footer-bmc-btn"
+          aria-label="Buy me a coffee"
+          title="Support DeTube on Buy Me a Coffee"
+        >
+          <BuyMeACoffee size={14} strokeWidth={2} />
+          <span>Buy me a coffee</span>
+          <ExternalLink size={10} strokeWidth={2.2} />
+        </button>
+      </footer>
 
     </div>
   );

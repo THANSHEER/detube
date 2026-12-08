@@ -128,6 +128,9 @@ TARGET_BROWSER=opera node node_modules/.bin/vite build
 
 ### 🍏 Apple Safari (macOS)
 
+> [!TIP]
+> Looking for the full end-user macOS installation & export guide (cloning, building, Xcode signing/exporting to `/Applications`, and updating)? See **[SAFARI.md](SAFARI.md)**.
+
 Safari extensions use Apple's native App Extension container. DeTube builds a Manifest V3 compliant bundle which is converted into an Xcode macOS application.
 
 #### Prerequisites for Safari
@@ -146,7 +149,7 @@ TARGET_BROWSER=safari node node_modules/.bin/vite build
 xcrun safari-web-extension-converter dist-safari/ \
   --project-location ./safari-xcode \
   --app-name "DeTube" \
-  --bundle-identifier dev.geekstash.detube \
+  --bundle-identifier io.github.thansheer.detube \
   --macos-only \
   --no-open
 ```

@@ -10,8 +10,27 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const rootDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..')
 
-const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'))
-const version = pkg.version
+const RELEASE_BROWSERS = ['chrome', 'firefox', 'edge', 'opera']
+
+function resolveVersion() {
+  const metadataPath = path.join(rootDir, 'metadata.json')
+  const pkgPath = path.join(rootDir, 'package.json')
+  const metaVersion = fs.existsSync(metadataPath)
+    ? JSON.parse(fs.readFileSync(metadataPath, 'utf8')).version
+    : null
+  const pkgVersion = fs.existsSync(pkgPath)
+    ? JSON.parse(fs.readFileSync(pkgPath, 'utf8')).version
+    : null
+
+  if (metaVersion && pkgVersion && metaVersion !== pkgVersion) {
+    console.warn(`⚠️  Version mismatch: metadata.json (${metaVersion}) vs package.json (${pkgVersion}) — using metadata.json`)
+  }
+  const version = metaVersion || pkgVersion
+  if (!version) {
+    throw new Error('Could not determine version from metadata.json or package.json')
+  }
+  return version
+}
 
 function computeSha256(filePath) {
   const fileBuffer = fs.readFileSync(filePath)
@@ -19,54 +38,48 @@ function computeSha256(filePath) {
 }
 
 try {
-  console.log(`📦 Packaging SHA-based release for DeTube v${version}...`)
+  const version = resolveVersion()
+  console.log(`📦 Packaging release ZIPs for DeTube v${version}...`)
 
-  // Clean up any legacy browser-specific or old zip/sha files
-  const legacyPatterns = [
-    /^detube-.*-v.*\.zip(\.sha256)?$/,
-    /^detube-v.*\.zip(\.sha256)?$/,
-    /^SHA256SUMS\.txt$/
+  // Clean up any old release zip/sha files before packaging
+  const cleanupPatterns = [
+    /^detube-.*\.zip(\.sha256)?$/,
+    /^SHA256SUMS\.txt$/,
   ]
 
-  const filesInRoot = fs.readdirSync(rootDir)
-  for (const file of filesInRoot) {
-    if (legacyPatterns.some(pattern => pattern.test(file))) {
+  for (const file of fs.readdirSync(rootDir)) {
+    if (cleanupPatterns.some((pattern) => pattern.test(file))) {
       try {
         fs.unlinkSync(path.join(rootDir, file))
-        console.log(`   🧹 Removed legacy file: ${file}`)
       } catch {
         // ignore
       }
     }
   }
 
-  // Canonical SHA-based release package: detube-${version}.zip and detube-${version}.zip.sha256
-  const zipName = `detube-${version}.zip`
-  const zipPath = path.join(rootDir, zipName)
-  const shaPath = `${zipPath}.sha256`
+  const checksumLines = []
 
-  // Remove existing current-version zip and sha
-  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath)
-  if (fs.existsSync(shaPath)) fs.unlinkSync(shaPath)
+  for (const browser of RELEASE_BROWSERS) {
+    const sourceDir = path.join(rootDir, `dist-${browser}`)
+    if (!fs.existsSync(sourceDir)) {
+      throw new Error(`Build directory not found: dist-${browser}/. Run build for all browsers first.`)
+    }
 
-  // Primary dist directory to package (dist-chrome is standard Chromium MV3)
-  const sourceDir = fs.existsSync(path.join(rootDir, 'dist-chrome'))
-    ? path.join(rootDir, 'dist-chrome')
-    : path.join(rootDir, 'dist')
+    const zipName = `detube-${browser}-v${version}.zip`
+    const zipPath = path.join(rootDir, zipName)
 
-  if (!fs.existsSync(sourceDir)) {
-    throw new Error(`Build directory not found (checked dist-chrome, dist). Run build first.`)
+    console.log(`   Zipping dist-${browser}/ -> ${zipName}...`)
+    execSync(`cd "${sourceDir}" && zip -r "${zipPath}" . -x "*.DS_Store" "*__MACOSX*"`, { stdio: 'pipe' })
+
+    const hash = computeSha256(zipPath)
+    checksumLines.push(`${hash}  ${zipName}`)
+    console.log(`   🔐 SHA-256 (${zipName}): ${hash}`)
   }
 
-  console.log(`   Zipping ${path.basename(sourceDir)} -> ${zipName}...`)
-  execSync(`cd "${sourceDir}" && zip -r "${zipPath}" . -x "*.DS_Store" "*__MACOSX*"`)
-
-  const hash = computeSha256(zipPath)
-  fs.writeFileSync(shaPath, `${hash}  ${zipName}\n`)
-
-  console.log(`   🔐 SHA-256 (${zipName}): ${hash}`)
-  console.log(`   📄 Checksum saved: ${zipName}.sha256`)
-  console.log('✅ Packaging and SHA-256 generation complete!')
+  const sumsPath = path.join(rootDir, 'SHA256SUMS.txt')
+  fs.writeFileSync(sumsPath, checksumLines.join('\n') + '\n', 'utf8')
+  console.log(`   📄 Checksums saved: SHA256SUMS.txt`)
+  console.log('✅ All 4 browser ZIPs and SHA256SUMS.txt generated!')
 } catch (error) {
   console.error('❌ Packaging failed:', error.message)
   process.exit(1)

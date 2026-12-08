@@ -27,6 +27,7 @@ let totalTests = 0;
 
 const testPatterns = {
   'Header Rules': [
+    { pattern: /html\.dt-hide-youtube-logo/, desc: 'Hide YouTube logo selector' },
     { pattern: /html\.dt-hide-search\s+#center/, desc: 'Hide search bar selector' },
     { pattern: /html\.dt-hide-voice-search\s+#voice-search-button/, desc: 'Hide voice search selector' },
     { pattern: /html\.dt-hide-notifications/, desc: 'Hide notifications selector' },
@@ -48,6 +49,8 @@ const testPatterns = {
   'Homepage Rules': [
     { pattern: /html\.dt-hide-home-recommendations/, desc: 'Hide home recommendations' },
     { pattern: /html\.dt-hide-shorts-section/, desc: 'Hide shorts section' },
+    { pattern: /html\.dt-hide-home-feed-ads/, desc: 'Hide promoted & extra shelves' },
+    { pattern: /html\.dt-hide-search-shorts/, desc: 'Hide search clutter & shorts' },
   ],
   'Video Page Rules': [
     { pattern: /html\.dt-center-player/, desc: 'Center player rule' },
@@ -55,6 +58,10 @@ const testPatterns = {
     { pattern: /html\.dt-hide-join-button\s+#sponsor-button/, desc: 'Hide join button' },
     { pattern: /html\.dt-hide-description\s+#description/, desc: 'Hide description' },
     { pattern: /html\.dt-hide-comments\s+#comments/, desc: 'Hide comments' },
+    { pattern: /html\.dt-hide-live-chat/, desc: 'Hide live chat' },
+    { pattern: /html\.dt-hide-video-meta/, desc: 'Hide video views & date' },
+    { pattern: /html\.dt-hide-player-autoplay/, desc: 'Hide player autoplay toggle' },
+    { pattern: /html\.dt-hide-player-info-cards/, desc: 'Hide player info cards & pause overlay' },
     { pattern: /html\.dt-hide-related-videos/, desc: 'Hide related videos' },
     { pattern: /html\.dt-hide-share-button/, desc: 'Hide share button' },
     { pattern: /html\.dt-hide-likes/, desc: 'Hide likes' },
@@ -71,6 +78,10 @@ const testPatterns = {
   ],
   'Filter Rules': [
     { pattern: /html\.dt-grayscale-video/, desc: 'Grayscale video filter' },
+    { pattern: /html\.dt-blur-thumbnails/, desc: 'Blur thumbnails filter' },
+  ],
+  'Shorts Rules': [
+    { pattern: /html\.dt-redirect-shorts/, desc: 'Redirect shorts rule' },
   ],
 };
 

@@ -2,13 +2,16 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
   Shield, Timer, CalendarClock, Gauge,
   Play, Square, Minus, Plus, ArrowRight,
+  Lock, Sparkles, X, Check,
 } from 'lucide-react';
 import {
   DeTubeFocus,
+  DeTubeWhitelist,
   getLocalDateString,
-  type FocusConfig, type FocusStats, type BlockingMode,
+  type FocusConfig, type FocusStats, type BlockingMode, type Settings,
   FOCUS_DEFAULTS, STATS_DEFAULTS,
 } from '../lib/storage';
+import { FOCUS_PRESETS } from '../lib/config';
 
 const DAYS_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -38,6 +41,9 @@ const STAT_COLORS = { today: '#ff6b6b', streak: '#fb923c', sessions: '#34d399', 
 
 export interface FocusPanelProps {
   onSetEnabled: (val: boolean) => Promise<void>;
+  settings: Settings;
+  onApplyPreset: (rules: Record<string, boolean>) => Promise<void>;
+  activeChannel: { id: string; label: string } | null;
 }
 
 function isScheduleActive(config: FocusConfig): boolean {
@@ -85,18 +91,40 @@ function stepDown(val: number, min = 5): number {
   return Math.max(min, val - (val <= 60 ? 5 : 15));
 }
 
-export const FocusPanel: React.FC<FocusPanelProps> = ({ onSetEnabled }) => {
+export const FocusPanel: React.FC<FocusPanelProps> = ({
+  onSetEnabled,
+  settings,
+  onApplyPreset,
+  activeChannel,
+}) => {
   const [config, setConfig] = useState<FocusConfig>(FOCUS_DEFAULTS);
   const [stats,  setStats]  = useState<FocusStats>(STATS_DEFAULTS);
+  const [whitelist, setWhitelist] = useState<string[]>([]);
+  const [channelInput, setChannelInput] = useState('');
+  const [appliedPresetId, setAppliedPresetId] = useState<string | null>(null);
+  const [stopUnlockSec, setStopUnlockSec] = useState<number | null>(null);
   const [countdown,  setCountdown]  = useState('');
   const [elapsedPct, setElapsedPct] = useState(0);
 
   useEffect(() => {
     DeTubeFocus.getConfig().then(setConfig);
     DeTubeFocus.getStats().then(setStats);
+    DeTubeWhitelist.get().then(setWhitelist);
     DeTubeFocus.onFocusChanged(setConfig);
     DeTubeFocus.onStatsChanged(setStats);
+    DeTubeWhitelist.onChange(setWhitelist);
   }, []);
+
+  useEffect(() => {
+    if (stopUnlockSec === null) return;
+    if (stopUnlockSec <= 0) {
+      setStopUnlockSec(null);
+      DeTubeFocus.saveConfig({ timerEndTime: null }).then(() => onSetEnabled(false));
+      return;
+    }
+    const id = window.setTimeout(() => setStopUnlockSec((s) => (s !== null ? s - 1 : null)), 1000);
+    return () => window.clearTimeout(id);
+  }, [stopUnlockSec, onSetEnabled]);
 
   useEffect(() => {
     if (!config.timerEndTime) { setCountdown(''); setElapsedPct(0); return; }
@@ -153,8 +181,31 @@ export const FocusPanel: React.FC<FocusPanelProps> = ({ onSetEnabled }) => {
   };
 
   const handleStopTimer = async () => {
+    if (config.strictMode) {
+      setStopUnlockSec((prev) => (prev !== null ? null : 5));
+      return;
+    }
     await patchConfig({ timerEndTime: null });
     await onSetEnabled(false);
+  };
+
+  const handleAddWhitelist = async (raw?: string) => {
+    const val = (raw ?? channelInput).trim();
+    if (!val) return;
+    const next = await DeTubeWhitelist.add(val);
+    setWhitelist(next);
+    if (!raw) setChannelInput('');
+  };
+
+  const handleRemoveWhitelist = async (channel: string) => {
+    const next = await DeTubeWhitelist.remove(channel);
+    setWhitelist(next);
+  };
+
+  const handleSelectPreset = async (presetId: string, rules: Record<string, boolean>) => {
+    await onApplyPreset(rules);
+    setAppliedPresetId(presetId);
+    window.setTimeout(() => setAppliedPresetId((cur) => (cur === presetId ? null : cur)), 2000);
   };
 
   const handleToggleDay = async (day: number) => {
@@ -271,7 +322,8 @@ export const FocusPanel: React.FC<FocusPanelProps> = ({ onSetEnabled }) => {
               </div>
               <div className="dt-panel-sep" />
               <button onClick={handleStopTimer} className="dt-panel-btn dt-panel-btn-danger">
-                <Square size={11} strokeWidth={2.5} /> Stop Session
+                <Square size={11} strokeWidth={2.5} />
+                {stopUnlockSec !== null ? `Unlocking in ${stopUnlockSec}s (Cancel)` : 'Stop Session'}
               </button>
             </div>
           ) : (
@@ -429,9 +481,176 @@ export const FocusPanel: React.FC<FocusPanelProps> = ({ onSetEnabled }) => {
                 <span className="dt-usage-stat-label">Usage</span>
               </div>
             </div>
+            <div className="dt-panel-sep" />
+            {/* Action when limit reached */}
+            <div className="flex items-center justify-between px-[13px] py-[11px] gap-2.5">
+              <span className="dt-limit-row-label">On Limit Hit</span>
+              <div className="flex items-center border border-[var(--dt-border)] rounded-[7px] overflow-hidden bg-[var(--dt-surface-overlay)] p-0.5 gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => patchConfig({ dailyLimitAction: 'lock-youtube' })}
+                  className={`px-2 py-1 rounded-[5px] text-[10px] font-semibold border-none cursor-pointer transition-colors ${
+                    config.dailyLimitAction === 'lock-youtube'
+                      ? 'bg-[var(--dt-accent)] text-white'
+                      : 'bg-transparent text-[var(--dt-text-muted)] hover:text-[var(--dt-text-primary)]'
+                  }`}
+                >
+                  Lock YT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => patchConfig({ dailyLimitAction: 'disable-extension' })}
+                  className={`px-2 py-1 rounded-[5px] text-[10px] font-semibold border-none cursor-pointer transition-colors ${
+                    config.dailyLimitAction === 'disable-extension'
+                      ? 'bg-[var(--dt-accent)] text-white'
+                      : 'bg-transparent text-[var(--dt-text-muted)] hover:text-[var(--dt-text-primary)]'
+                  }`}
+                >
+                  Pause
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       )}
+
+      {/* ── Strict Focus Lock ────────────────────────────────────── */}
+      <section>
+        <div className="dt-panel-card">
+          <div className="flex items-center justify-between px-3 py-2.5 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Lock size={13} className="text-[var(--dt-accent)] shrink-0" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11.5px] font-semibold text-[var(--dt-text-primary)] leading-tight">
+                  Strict Focus Lock
+                </span>
+                <span className="text-[9.5px] text-[var(--dt-text-muted)] leading-tight">
+                  5s wait before disabling Timer/Schedule
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={config.strictMode}
+              onClick={() => patchConfig({ strictMode: !config.strictMode })}
+              className={`relative w-8 h-[18px] rounded-full border-none cursor-pointer transition-colors shrink-0 ${
+                config.strictMode ? 'bg-[var(--dt-toggle-on)]' : 'bg-[var(--dt-toggle-off)]'
+              }`}
+            >
+              <span
+                className={`block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
+                  config.strictMode ? 'translate-x-[16px]' : 'translate-x-[2px]'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Quick Presets ────────────────────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <Sparkles size={11} className="text-[var(--dt-accent)]" />
+          <p className="dt-settings-section-title" style={{ marginBottom: 0 }}>Quick Presets</p>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {FOCUS_PRESETS.map((preset) => {
+            const isMatching = Object.entries(preset.rules).every(
+              ([k, v]) => (settings as Record<string, boolean>)[k] === v
+            );
+            const justApplied = appliedPresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleSelectPreset(preset.id, preset.rules)}
+                title={preset.description}
+                className={[
+                  'flex flex-col items-start gap-0.5 p-2 rounded-[9px] border text-left cursor-pointer transition-all active:scale-95',
+                  justApplied || isMatching
+                    ? 'bg-[var(--dt-accent-soft)] border-[var(--dt-accent-border)]'
+                    : 'bg-[var(--dt-surface-raised)] border-[var(--dt-border)] hover:border-[var(--dt-border-strong)]',
+                ].join(' ')}
+              >
+                <div className="flex items-center justify-between w-full gap-1">
+                  <span className="text-[11px] font-semibold text-[var(--dt-text-primary)] truncate">
+                    {preset.label}
+                  </span>
+                  {(justApplied || isMatching) && (
+                    <Check size={11} className="text-[var(--dt-accent)] shrink-0" />
+                  )}
+                </div>
+                <span className="text-[9px] text-[var(--dt-text-muted)] leading-tight line-clamp-1">
+                  {Object.keys(preset.rules).length} rules
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── Channel Whitelist ────────────────────────────────────── */}
+      <section>
+        <p className="dt-settings-section-title">Channel Whitelist</p>
+        <div className="dt-panel-card p-2.5 flex flex-col gap-2">
+          {activeChannel && !whitelist.includes(activeChannel.id) && (
+            <button
+              type="button"
+              onClick={() => handleAddWhitelist(activeChannel.id)}
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-[7px] bg-[var(--dt-accent-soft)] border border-[var(--dt-accent-border)] text-[var(--dt-accent)] text-[10.5px] font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              <Plus size={11} /> Whitelist {activeChannel.label}
+            </button>
+          )}
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={channelInput}
+              onChange={(e) => setChannelInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddWhitelist();
+                }
+              }}
+              placeholder="@channel or youtube.com/@..."
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[7px] bg-[var(--dt-surface-overlay)] border border-[var(--dt-border)] text-[11px] text-[var(--dt-text-primary)] placeholder:text-[var(--dt-text-muted)] outline-none focus:border-[var(--dt-accent)]"
+            />
+            <button
+              type="button"
+              onClick={() => handleAddWhitelist()}
+              className="px-2.5 py-1.5 rounded-[7px] bg-[var(--dt-surface-overlay)] hover:bg-[var(--dt-accent-soft)] text-[var(--dt-text-primary)] hover:text-[var(--dt-accent)] border border-[var(--dt-border)] text-[11px] font-semibold cursor-pointer transition-colors shrink-0"
+            >
+              Add
+            </button>
+          </div>
+          {whitelist.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {whitelist.map((ch) => (
+                <span
+                  key={ch}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--dt-surface-overlay)] border border-[var(--dt-border)] text-[10px] font-medium text-[var(--dt-text-secondary)] max-w-full"
+                >
+                  <span className="truncate">{ch}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveWhitelist(ch)}
+                    aria-label={`Remove ${ch}`}
+                    className="border-none bg-transparent text-[var(--dt-text-muted)] hover:text-[var(--dt-accent)] cursor-pointer p-0 flex items-center"
+                  >
+                    <X size={10} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[9.5px] text-[var(--dt-text-muted)]">
+              DeTube pauses hiding on whitelisted channels.
+            </p>
+          )}
+        </div>
+      </section>
 
       {/* ── Focus Stats ──────────────────────────────────────────── */}
       <section>
