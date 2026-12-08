@@ -233,10 +233,10 @@
     gap: 6px;
     padding: 5px 11px;
     border-radius: 8px;
-    background: #FFDD00;
-    color: #000000;
-    border: 1px solid rgba(0, 0, 0, 0.22);
-    box-shadow: 0 2px 8px rgba(255, 221, 0, 0.22);
+    background: #FF5F5F;
+    color: #ffffff;
+    border: 1.5px solid #000000;
+    box-shadow: 0 2px 8px rgba(255, 95, 95, 0.28);
     font-size: 11px;
     font-weight: 700;
     font-family: var(--dt-font);
@@ -247,9 +247,9 @@
   }
 
   .dt-footer-bmc-btn:hover {
-    filter: brightness(0.96);
+    filter: brightness(0.95);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(255, 221, 0, 0.32);
+    box-shadow: 0 4px 12px rgba(255, 95, 95, 0.38);
   }
 
   .dt-footer-bmc-btn:active {

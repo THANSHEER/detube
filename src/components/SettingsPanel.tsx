@@ -440,10 +440,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <span className="text-[12px] text-[var(--dt-text-secondary)]">Enjoy DeTube?</span>
             </div>
             <button
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#FFDD00] text-[#000000] border border-[#000000] hover:brightness-95 active:scale-95 transition-all duration-150 cursor-pointer text-[11px] font-semibold shadow-sm shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#FF5F5F] text-[#ffffff] border border-[#000000] hover:brightness-95 active:scale-95 transition-all duration-150 cursor-pointer text-[11px] font-semibold shadow-sm shrink-0"
               onClick={() => openLink('https://buymeacoffee.com/thanshi26')}
             >
-              <BuyMeACoffee size={13} />
+              <BuyMeACoffee size={13} cupColor="#FFDD00" />
               Buy me a coffee
               <ExternalLink size={10} />
             </button>

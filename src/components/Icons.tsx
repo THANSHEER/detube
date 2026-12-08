@@ -50,10 +50,11 @@ export const Youtube: React.FC<IconProps> = ({
   </svg>
 );
 
-export const BuyMeACoffee: React.FC<IconProps> = ({
+export const BuyMeACoffee: React.FC<IconProps & { cupColor?: string }> = ({
   size = 14,
   className = '',
   strokeWidth = 1.8,
+  cupColor = '#FFDD00',
 }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -68,7 +69,7 @@ export const BuyMeACoffee: React.FC<IconProps> = ({
     className={className}
     aria-hidden="true"
   >
-    <path d="M6 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z" fill="#ffffff" />
+    <path d="M6 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z" fill={cupColor} />
     <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" />
     <path className="dt-coffee-steam dt-coffee-steam-1" d="M9 3v2" />
     <path className="dt-coffee-steam dt-coffee-steam-2" d="M12 3v2" />
