@@ -15,9 +15,10 @@ try {
 // design tokens via [data-browser="..."] selectors.
 document.documentElement.setAttribute('data-browser', __BROWSER__)
 
-// Detect if running in a standalone browser tab (e.g., options page or expanded view)
-const isPopup = window.innerWidth <= 400 && window.innerHeight <= 520 && !window.location.search.includes('tab=true')
-if (!isPopup && window.innerWidth > 480) {
+// Detect if running in a standalone browser tab (options_ui or ?tab=true)
+const params = new URLSearchParams(window.location.search)
+if (params.get('view') === 'tab' || params.get('tab') === 'true') {
+  document.documentElement.classList.add('is-tab-mode')
   document.body.classList.add('is-tab-mode')
 }
 

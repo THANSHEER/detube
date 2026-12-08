@@ -5,3 +5,12 @@ html.dt-grayscale-video video {
   filter: grayscale(100%) !important;
 }
 
+/* Blur Video Thumbnails */
+html.dt-blur-thumbnails ytd-thumbnail img,
+html.dt-blur-thumbnails yt-thumbnail-view-model img,
+html.dt-blur-thumbnails ytd-playlist-thumbnail img,
+html.dt-blur-thumbnails .ytp-videowall-still-image,
+html.dt-blur-thumbnails ytm-thumbnail-cover img {
+  filter: blur(12px) !important;
+}
+

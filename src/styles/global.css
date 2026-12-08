@@ -125,7 +125,7 @@
   *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   /* ── 5. POPUP SHELL SIZE ────────────────────────────────────── */
-  html, body, #root {
+  html, body {
     width: 370px !important;
     height: 490px !important;
     min-width: 370px !important;
@@ -133,7 +133,6 @@
     max-width: 370px !important;
     max-height: 490px !important;
     overflow: hidden !important;
-    contain: layout paint;
   }
 
   html { overscroll-behavior: none; }
@@ -156,6 +155,7 @@
     flex-direction: column;
     height: 100%;
     width: 100%;
+    overflow: hidden;
   }
 
   /* ── 6. POPUP SHELL LAYOUT ──────────────────────────────────── */
@@ -166,7 +166,6 @@
     background: var(--dt-surface);
     overflow: hidden;
     min-height: 0;
-    contain: paint;
   }
 
   .dt-header-area {
@@ -186,6 +185,99 @@
     overflow: hidden;
     min-height: 0;
     position: relative;
+  }
+
+  .dt-footer-area {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: color-mix(in srgb, var(--dt-surface-raised) 88%, transparent);
+    border-top: 1px solid var(--dt-border);
+    z-index: 10;
+  }
+
+  .dt-footer-bug-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--dt-text-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+    font-family: var(--dt-font);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.15s;
+    outline: none;
+    white-space: nowrap;
+  }
+
+  .dt-footer-bug-btn:hover {
+    color: var(--dt-text-primary);
+    background: var(--dt-surface-overlay);
+    border-color: var(--dt-border);
+  }
+
+  .dt-footer-bug-btn:active {
+    transform: scale(0.95);
+  }
+
+  .dt-footer-bmc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: #FF5F5F;
+    color: #ffffff;
+    border: 1.5px solid #000000;
+    box-shadow: 0 2px 8px rgba(255, 95, 95, 0.28);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--dt-font);
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    outline: none;
+    white-space: nowrap;
+  }
+
+  .dt-footer-bmc-btn:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 95, 95, 0.38);
+  }
+
+  .dt-footer-bmc-btn:active {
+    transform: scale(0.96);
+  }
+
+  .dt-coffee-steam {
+    animation: dtCoffeeSteam 1.8s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+
+  .dt-coffee-steam-2 {
+    animation-delay: 0.3s;
+  }
+
+  .dt-coffee-steam-3 {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes dtCoffeeSteam {
+    0%, 100% {
+      opacity: 0.45;
+      transform: translateY(0.5px);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-1.2px);
+    }
   }
 
   /* ── 7. NAV RAIL ────────────────────────────────────────────── */
@@ -215,7 +307,7 @@
   .dt-nav-rail-btn {
     position: relative;
     width: 100%;
-    height: 48px;
+    height: 43px;
     border-radius: var(--dt-radius-sm);
     display: flex;
     flex-direction: column;
@@ -309,7 +401,7 @@
 
   .dt-nav-rail-btn.settings-btn {
     margin-top: 2px;
-    height: 44px;
+    height: 40px;
   }
 
   .dt-nav-rail-btn.settings-btn::after {
@@ -1113,8 +1205,9 @@
   }
 
   /* ── 13. MOBILE & RESPONSIVE VIEWPORT ───────────────────────── */
-  @media (max-width: 480px), (pointer: coarse) {
-    html, body, #root {
+  /* Match only touch-primary mobile browsers so desktop popup initial sizing never collapses */
+  @media (pointer: coarse) and (hover: none) {
+    html, body {
       width: 100% !important;
       height: 100% !important;
       min-width: 0 !important;
@@ -1139,6 +1232,12 @@
       padding-left: max(4px, env(safe-area-inset-left));
     }
 
+    .dt-footer-area {
+      padding-bottom: max(7px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+
     .dt-body,
     .dt-settings-panel,
     .dt-focus-panel {
@@ -1161,12 +1260,22 @@
   }
 
   /* Full-width tablet / desktop options tab */
-  @media (min-width: 481px) {
+  @media (hover: hover) and (pointer: fine) {
+    html.is-tab-mode,
+    body.is-tab-mode {
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 100vh !important;
+      max-width: none !important;
+      max-height: none !important;
+      overflow: auto !important;
+    }
+
     body.is-tab-mode {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
       background: var(--dt-surface);
       padding: 24px;
     }
@@ -1187,10 +1296,8 @@
 /* ── 14. ANIMATIONS (HARDWARE-ACCELERATED) ──────────────────── */
 @layer utilities {
   .animate-popup-open {
-    animation: dtPopupOpen 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-    transform-origin: top center;
-    will-change: transform, opacity;
-    backface-visibility: hidden;
+    animation: dtPopupOpen 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: opacity;
   }
   .animate-tab-enter {
     animation: dtTabEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1208,11 +1315,9 @@
   @keyframes dtPopupOpen {
     0% {
       opacity: 0;
-      transform: translate3d(0, -6px, 0) scale(0.985);
     }
     100% {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
     }
   }
 

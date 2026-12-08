@@ -38,7 +38,7 @@
 
 <p align="center">
   <a href="https://github.com/THANSHEER/detube">
-    <img src="https://img.shields.io/badge/version-3.5.1-blue.svg" alt="Version" />
+    <img src="https://img.shields.io/badge/version-3.6.0-blue.svg" alt="Version" />
   </a>
   <a href="https://react.dev/">
     <img src="https://img.shields.io/badge/built%20with-React-61DAFB.svg?logo=react" alt="Built with React" />
@@ -100,9 +100,13 @@ TARGET_BROWSER=opera node node_modules/.bin/vite build     # dist-opera/
 TARGET_BROWSER=safari node node_modules/.bin/vite build    # dist-safari/
 ```
 
-> 📖 **Looking for step-by-step browser loading or Xcode setup for Safari?**
+> 📦 **Want prebuilt ZIP downloads without building from source?**
 >
-> Check out our comprehensive [**CONTRIBUTING.md**](CONTRIBUTING.md) guide for browser-by-browser loading instructions, Apple Safari converter setup, and development guidelines.
+> Download ready-to-load ZIPs for **Chrome, Firefox, Edge, and Opera** from [**GitHub Releases**](https://github.com/THANSHEER/detube/releases/latest).
+>
+> 🍏 **Using Apple Safari on macOS?** Follow our dedicated [**SAFARI.md**](SAFARI.md) guide to clone, build, export, and install DeTube on your Mac.
+>
+> 📖 **Contributing or adding new settings?** Check out [**CONTRIBUTING.md**](CONTRIBUTING.md).
 
 ---
 
@@ -163,6 +167,6 @@ If DeTube has improved your focus and productivity, here are quick ways you can 
 Distributed under the MIT License. See `LICENSE` for more information.
 
 <p align="center">
-  Developed by <a href="https://geekstash.dev">GeekStash.dev</a>
+  Developed by <a href="https://github.com/THANSHEER">THANSHEER</a> · <a href="https://thansheer.github.io/detube/">Website</a>
 </p>
 

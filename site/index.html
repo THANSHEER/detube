@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeTube — Distraction-Free YouTube</title>
+  <meta name="description" content="A calmer way to watch YouTube. DeTube hides feeds, comments, recommended shelves, and Shorts so you only watch what you chose." />
+  <link rel="icon" type="image/svg+xml" href="assets/detube-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/detube-icon.svg" alt="DeTube logo" width="32" height="32" />
+      <span>DeTube</span>
+      <span class="brand-pill">MIT</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="index.html#features">Features</a>
+      <a href="thanks.html">Quick Start</a>
+      <a href="uninstall.html">Uninstall</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/THANSHEER/detube" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <img src="assets/detube-wordmark.svg" alt="DeTube — Distraction-Free YouTube" width="210" height="86" style="margin-bottom:1.25rem;" />
+      <h1>YouTube, without <em>the noise.</em></h1>
+      <p class="hero-summary">A calmer way to watch. DeTube hides the feeds, shelves, comments, and suggestions that pull you away from the video you chose.</p>
+      <div class="btn-row">
+        <a href="#compatible-browsers" class="btn btn-primary">Get DeTube</a>
+        <a href="https://github.com/THANSHEER/detube" target="_blank" rel="noopener" class="btn btn-secondary">Source Code (MIT) ↗</a>
+      </div>
+      <div class="meta-links">
+        <a href="#compatible-browsers">Compatible browsers</a>
+        <a href="changelog.html">Changelog →</a>
+        <a href="privacy.html">Privacy policy →</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <video autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-poster.png" aria-label="DeTube hiding distracting YouTube content">
+        <source src="assets/videos/hero-walkthrough.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+</section>
+
+<div id="features">
+<section class="section" id="controls">
+  <div class="container">
+    <header class="section-head">
+      <h2>Your YouTube. Your rules.</h2>
+      <p>One control panel lets you hide the parts of YouTube that pull you away — without changing how the site works.</p>
+    </header>
+    <div class="feature-list">
+      <article class="feature-row">
+        <div class="feature-copy">
+          <span class="feature-tag">Header</span>
+          <h3>A quieter top bar</h3>
+          <p>Strip the masthead down to search and account. Notifications, create, and voice search can stay off until you need them.</p>
+          <ul class="feature-points">
+            <li>Search bar</li>
+            <li>Voice search</li>
+            <li>Notifications</li>
+            <li>Create button</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/header.png" aria-label="A quieter top bar"><source src="assets/videos/quieter-top-bar.mp4" type="video/mp4" /></video>
+          <figcaption>Header — A quieter top bar</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row is-reverse">
+        <div class="feature-copy">
+          <span class="feature-tag">Sidebar</span>
+          <h3>Collapse the left rail</h3>
+          <p>Turn off whole sections or single links so the sidebar stops competing with the video you opened.</p>
+          <ul class="feature-points">
+            <li>Explore</li>
+            <li>Shopping</li>
+            <li>Podcasts</li>
+            <li>More from YouTube</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/sidebar.png" aria-label="Collapse the left rail"><source src="assets/videos/collapse-left-rail.mp4" type="video/mp4" /></video>
+          <figcaption>Sidebar — Collapse the left rail</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row">
+        <div class="feature-copy">
+          <span class="feature-tag">Home</span>
+          <h3>Land without falling in</h3>
+          <p>Open YouTube to a calm landing spot instead of an endless feed of recommendations and Shorts shelves.</p>
+          <ul class="feature-points">
+            <li>Feed recommendations</li>
+            <li>Shorts shelf</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/home.png" aria-label="Land without falling in"><source src="assets/videos/land-without-falling-in.mp4" type="video/mp4" /></video>
+          <figcaption>Home — Land without falling in</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row is-reverse">
+        <div class="feature-copy">
+          <span class="feature-tag">Video</span>
+          <h3>Make the watch page about the video</h3>
+          <p>Center the player and drop related videos, comments, end cards, and other surfaces around it.</p>
+          <ul class="feature-points">
+            <li>Related videos</li>
+            <li>Comments</li>
+            <li>End-screen cards</li>
+            <li>Grayscale mode</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/videopage.png" aria-label="Make the watch page about the video"><source src="assets/videos/make-watch-page-focus.mp4" type="video/mp4" /></video>
+          <figcaption>Video — Make the watch page about the video</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row">
+        <div class="feature-copy">
+          <span class="feature-tag">Channel</span>
+          <h3>Channels without vanity metrics</h3>
+          <p>Hide subscriber counts and badges. Keep only the tabs and content you actually browse.</p>
+          <ul class="feature-points">
+            <li>Subscriber count</li>
+            <li>Handle</li>
+            <li>Members</li>
+            <li>Tabs</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/channel.png" aria-label="Channels without vanity metrics"><source src="assets/videos/channels-without-vanity-metrics.mp4" type="video/mp4" /></video>
+          <figcaption>Channel — Channels without vanity metrics</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row is-reverse">
+        <div class="feature-copy">
+          <span class="feature-tag">Shorts</span>
+          <h3>Tame Shorts — or turn them off</h3>
+          <p>Remove autoplay, auto-scroll, and the engagement rail that keep you looping through Shorts.</p>
+          <ul class="feature-points">
+            <li>Autoplay</li>
+            <li>Auto-scroll</li>
+            <li>Engagement rail</li>
+            <li>Remix</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/shorts.png" aria-label="Tame Shorts — or turn them off"><source src="assets/videos/tame-shorts.mp4" type="video/mp4" /></video>
+          <figcaption>Shorts — Tame Shorts — or turn them off</figcaption>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section" id="focus">
+  <div class="container">
+    <header class="section-head">
+      <h2>Protect your attention</h2>
+      <p>When hiding UI is not enough, four focus modes add friction — from a hard block to a daily budget.</p>
+    </header>
+    <div class="feature-list">
+      <article class="feature-row">
+        <div class="feature-copy">
+          <span class="feature-tag">Always On</span>
+          <h3>A hard stop for every visit</h3>
+          <p>The strictest setting. YouTube stays blocked all day until you turn the mode off yourself.</p>
+          <ul class="feature-points">
+            <li>Full detox periods</li>
+            <li>No mid-session decisions</li>
+            <li>Best when willpower is low</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/focus-always.png" aria-label="A hard stop for every visit"><source src="assets/videos/hard-stop-always-on.mp4" type="video/mp4" /></video>
+          <figcaption>Always On — A hard stop for every visit</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row is-reverse">
+        <div class="feature-copy">
+          <span class="feature-tag">Focus Timer</span>
+          <h3>Block for a work sprint</h3>
+          <p>Start a timer, protect the session, and let access return automatically when the block ends.</p>
+          <ul class="feature-points">
+            <li>Study and deep work</li>
+            <li>Pomodoro-style routines</li>
+            <li>No self-policing mid-sprint</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/focus-timer.png" aria-label="Block for a work sprint"><source src="assets/videos/focus-timer.mp4" type="video/mp4" /></video>
+          <figcaption>Focus Timer — Block for a work sprint</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row">
+        <div class="feature-copy">
+          <span class="feature-tag">Schedule</span>
+          <h3>Protect the same hours every day</h3>
+          <p>Set active days and time windows once. DeTube keeps work hours clean in the background.</p>
+          <ul class="feature-points">
+            <li>Office hours or class time</li>
+            <li>Repeats across the week</li>
+            <li>Predictable routine</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <video muted loop playsinline controls preload="none" poster="assets/images/focus-schedule.png" aria-label="Protect the same hours every day"><source src="assets/videos/focus-schedule.mp4" type="video/mp4" /></video>
+          <figcaption>Schedule — Protect the same hours every day</figcaption>
+        </figure>
+      </article>
+      <article class="feature-row is-reverse">
+        <div class="feature-copy">
+          <span class="feature-tag">Daily Limit</span>
+          <h3>Spend only what you allow</h3>
+          <p>Set a daily allowance. When the budget runs out, DeTube closes access for the rest of the day.</p>
+          <ul class="feature-points">
+            <li>Controlled access</li>
+            <li>Hard boundary after the budget</li>
+            <li>Makes overuse visible</li>
+          </ul>
+        </div>
+        <figure class="feature-media">
+          <img src="assets/images/focus-limit.png" alt="Spend only what you allow" loading="lazy" />
+          <figcaption>Daily Limit — Spend only what you allow</figcaption>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="section" id="compatible-browsers">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Install</span>
+      <h2>Compatible browsers</h2>
+      <p>Edge, Chrome, Firefox, Brave, Arc, and Opera.</p>
+    </header>
+    <div class="card-grid">
+      <a class="browser-card" href="https://microsoftedge.microsoft.com/addons/detail/detube/kpglkajecamcbjiokjbhghfgbicffmgh" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/edge.svg" alt="Microsoft Edge" width="28" height="28" />
+        <div>
+          <strong>Microsoft Edge</strong>
+          <span>Available now →</span>
+        </div>
+      </a>
+      <a class="browser-card" href="https://chromewebstore.google.com/detail/kpnhjojmfhjkkkhfdhjbhpdbcpgmfcan?utm_source=item-share-cb" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/chrome.svg" alt="Google Chrome" width="28" height="28" />
+        <div>
+          <strong>Google Chrome</strong>
+          <span>Download →</span>
+        </div>
+      </a>
+      <a class="browser-card" href="https://addons.mozilla.org/en-US/firefox/addon/detube/" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/firefox.svg" alt="Firefox" width="28" height="28" />
+        <div>
+          <strong>Firefox</strong>
+          <span>Download →</span>
+        </div>
+      </a>
+      <a class="browser-card" href="https://chromewebstore.google.com/detail/kpnhjojmfhjkkkhfdhjbhpdbcpgmfcan?utm_source=item-share-cb" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/brave.svg" alt="Brave" width="28" height="28" />
+        <div>
+          <strong>Brave</strong>
+          <span>Chrome Web Store →</span>
+        </div>
+      </a>
+      <a class="browser-card" href="https://chromewebstore.google.com/detail/kpnhjojmfhjkkkhfdhjbhpdbcpgmfcan?utm_source=item-share-cb" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/arc.svg" alt="Arc" width="28" height="28" />
+        <div>
+          <strong>Arc</strong>
+          <span>Chrome Web Store →</span>
+        </div>
+      </a>
+      <a class="browser-card" href="https://chromewebstore.google.com/detail/kpnhjojmfhjkkkhfdhjbhpdbcpgmfcan?utm_source=item-share-cb" target="_blank" rel="noopener">
+        <img src="assets/browser-logo/opera.svg" alt="Opera" width="28" height="28" />
+        <div>
+          <strong>Opera</strong>
+          <span>Chrome Web Store →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq-support" aria-labelledby="faq-title">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Help &amp; FAQ</span>
+      <h2 id="faq-title">Frequently asked questions &amp; troubleshooting</h2>
+      <p>Common questions and local troubleshooting steps. For bug reports or source code, visit GitHub.</p>
+    </header>
+    <div class="faq-columns">
+      <div class="faq-group">
+        <h3>Common Questions</h3>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What is DeTube?</summary>
+            <p>DeTube is a browser extension that turns YouTube into a calm workspace. Hide the feed, Shorts, comments and more, then use focus timers, schedules and daily limits.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is DeTube free and open source?</summary>
+            <p>Yes. DeTube is free to use and MIT-licensed. You can inspect the source and contribute on GitHub.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which browsers are supported?</summary>
+            <p>DeTube runs on Microsoft Edge, Chrome, Firefox, Opera, Brave, and Arc (via web stores or direct ZIP downloads on <a href="https://github.com/THANSHEER/detube/releases/latest" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">GitHub Releases</a>), and on macOS Safari via our <a href="https://github.com/THANSHEER/detube/blob/main/SAFARI.md" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">Safari installation guide</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does DeTube collect personal data?</summary>
+            <p>No. Settings stay on your device. There are no accounts, analytics servers, or tracking.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Where can I find the changelog?</summary>
+            <p>Release notes live on the DeTube changelog page and in GitHub Releases at github.com/THANSHEER/detube.</p>
+          </details>
+        </div>
+      </div>
+      <div class="faq-group">
+        <h3>Troubleshooting</h3>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>DeTube stopped hiding parts of YouTube after a browser update.</summary>
+            <p>Update DeTube to the latest version from your browser's extension store or GitHub Releases. If a surface still shows, open the Control Center and confirm that panel is toggled off, then refresh the tab.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Focus modes or daily limits are not blocking YouTube.</summary>
+            <p>Check which focus mode is active in the DeTube panel. Schedule and Daily Limit only apply during their configured windows. Try Always On for the strictest block, then reload youtube.com.</p>
+          </details>
+          <details class="faq-item">
+            <summary>The extension icon is missing or settings did not save.</summary>
+            <p>Pin DeTube from your browser's extensions menu. If settings reset after a restart, make sure the extension is enabled for all sites and not running in a private window where extensions are disabled.</p>
+          </details>
+          <details class="faq-item">
+            <summary>YouTube looks broken or videos will not play.</summary>
+            <p>Disable DeTube temporarily to confirm it is the cause. If so, reset DeTube settings from the panel and re-enable only the surfaces you need. File an issue on GitHub with your browser version and a screenshot.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I uninstall DeTube or reset everything?</summary>
+            <p>Remove the extension from your browser's extensions page. To clear preferences first, open the DeTube panel and use the reset option, then uninstall.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>DeTube</strong> · Browser extension · MIT License
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="index.html">Overview</a>
+      <a href="thanks.html">Quick Start (Installed)</a>
+      <a href="uninstall.html">Uninstall</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="sitemap.html">Sitemap</a>
+      <a href="sitemap.xml">sitemap.xml</a>
+      <a href="https://github.com/THANSHEER/detube" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,8 +1,8 @@
 # Privacy Policy for DeTube
 
-**Last Updated:** December 7, 2026
+**Last Updated:** December 8, 2026
 
-DeTube is an open-source browser extension developed by [GeekStash.dev](https://geekstash.dev) designed to provide a distraction-free YouTube experience. This Privacy Policy outlines how we handle your information and protect your privacy.
+DeTube is an open-source browser extension developed by [THANSHEER](https://github.com/THANSHEER) designed to provide a distraction-free YouTube experience. This Privacy Policy outlines how we handle your information and protect your privacy.
 
 ## 1. Information Collection
 
@@ -33,13 +33,10 @@ The extension does not track, log, or collect information about whether you clic
 
 ## 5. User Feedback & Bug Reporting
 
-### Uninstall Feedback
-When you uninstall DeTube, we redirect you to a feedback page (https://geekstash.dev/detube/uninstall) where you can optionally provide feedback. This page may collect:
-- **Selected reasons** for uninstalling (feedback category)
-- **Optional free-text feedback** (user-provided comments)
-- **Cloudflare Turnstile verification** tokens (to prevent spam)
+### Uninstall Page
+When you uninstall DeTube, your browser opens our static GitHub Pages uninstall page (https://thansheer.github.io/detube/uninstall.html) with troubleshooting links, reinstall options, and a link to GitHub Issues.
 
-This data is processed by GeekStash.dev and is **completely voluntary**. We do not collect any personal data that could identify you. The uninstall redirect itself does not transmit automatic data—only information you choose to submit on the feedback form.
+This page is hosted statically on GitHub Pages with **zero data collection, zero forms, and zero analytics**. No browsing data, extension settings, or personal identifiers are transmitted during uninstall.
 
 ### Bug Reporting & GitHub Issues
 Users can optionally:
@@ -60,4 +57,4 @@ We may update this Privacy Policy from time to time if we introduce new features
 
 ## 7. Contact Us
 
-If you have any questions, concerns, or requests regarding this Privacy Policy or the extension, please reach out to us via email at **[contact@geekstash.dev](mailto:contact@geekstash.dev)**, visit [GeekStash.dev](https://geekstash.dev), or open an issue on our [GitHub Repository](https://github.com/THANSHEER/detube).
+If you have any questions, concerns, or requests regarding this Privacy Policy or the extension, please visit the [DeTube Website](https://thansheer.github.io/detube/) or open an issue on our [GitHub Repository](https://github.com/THANSHEER/detube/issues).

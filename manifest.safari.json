@@ -8,8 +8,18 @@
   "action": {
     "default_popup": "index.html"
   },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Open DeTube popup"
+    },
+    "toggle-detube": {
+      "suggested_key": { "default": "Alt+Shift+X" },
+      "description": "Toggle DeTube on or off"
+    }
+  },
   "options_ui": {
-    "page": "index.html",
+    "page": "index.html?view=tab",
     "open_in_tab": true
   },
   "icons": {

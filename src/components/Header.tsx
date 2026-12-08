@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Power, Search, X } from 'lucide-react';
 import { Github } from './Icons';
+
+function openExternalUrl(url: string): void {
+  if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
+    chrome.tabs.create({ url });
+  } else {
+    window.open(url, '_blank');
+  }
+}
 
 interface HeaderProps {
   enabled: boolean;
   onToggle: () => void;
   isSearching: boolean;
   onToggleSearch: () => void;
+  strictUnlockRequired?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -14,7 +23,38 @@ export const Header: React.FC<HeaderProps> = ({
   onToggle,
   isSearching,
   onToggleSearch,
+  strictUnlockRequired = false,
 }) => {
+  const [unlockSeconds, setUnlockSeconds] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !strictUnlockRequired) {
+      setUnlockSeconds(null);
+    }
+  }, [enabled, strictUnlockRequired]);
+
+  useEffect(() => {
+    if (unlockSeconds === null) return;
+    if (unlockSeconds <= 0) {
+      setUnlockSeconds(null);
+      onToggle();
+      return;
+    }
+    const id = window.setTimeout(() => setUnlockSeconds((s) => (s !== null ? s - 1 : null)), 1000);
+    return () => window.clearTimeout(id);
+  }, [unlockSeconds, onToggle]);
+
+  const handlePowerClick = () => {
+    if (enabled && strictUnlockRequired) {
+      if (unlockSeconds !== null) {
+        setUnlockSeconds(null);
+      } else {
+        setUnlockSeconds(5);
+      }
+      return;
+    }
+    onToggle();
+  };
   return (
     <header className="flex items-center justify-between gap-2">
 
@@ -77,6 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* GitHub / Star */}
         <button
+          type="button"
           title="Star on GitHub ⭐"
           aria-label="Star on GitHub"
           className={[
@@ -87,13 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
             'transition-all duration-200 active:scale-90',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)]',
           ].join(' ')}
-          onClick={() => {
-            if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
-              chrome.tabs.create({ url: 'https://github.com/THANSHEER/detube' });
-            } else {
-              window.open('https://github.com/THANSHEER/detube', '_blank');
-            }
-          }}
+          onClick={() => openExternalUrl('https://github.com/THANSHEER/detube')}
         >
           <Github size={13} strokeWidth={1.8} />
         </button>
@@ -105,19 +140,33 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           role="switch"
           aria-checked={enabled}
-          onClick={onToggle}
-          title={enabled ? 'DeTube ON — click to disable' : 'DeTube OFF — click to enable'}
+          onClick={handlePowerClick}
+          title={
+            unlockSeconds !== null
+              ? `Strict Focus: disabling in ${unlockSeconds}s (click to cancel)`
+              : enabled
+                ? strictUnlockRequired
+                  ? 'Strict Focus active — click for 5s unlock countdown'
+                  : 'DeTube ON — click to disable'
+                : 'DeTube OFF — click to enable'
+          }
           aria-label={enabled ? 'DeTube enabled' : 'DeTube disabled'}
           className={[
             'w-7 h-7 rounded-[var(--dt-radius-sm)] flex items-center justify-center',
             'transition-all duration-200 active:scale-90 [transition-timing-function:var(--dt-spring)]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)]',
-            enabled
-              ? 'text-white [background:var(--dt-gradient)] [box-shadow:var(--dt-shadow-accent)]'
-              : 'bg-[var(--dt-surface-raised)] text-[var(--dt-text-muted)] hover:text-[var(--dt-text-secondary)] border border-[var(--dt-border)] hover:border-[var(--dt-border-strong)]',
+            unlockSeconds !== null
+              ? 'bg-amber-500 text-black font-bold text-[10px] shadow-sm'
+              : enabled
+                ? 'text-white [background:var(--dt-gradient)] [box-shadow:var(--dt-shadow-accent)]'
+                : 'bg-[var(--dt-surface-raised)] text-[var(--dt-text-muted)] hover:text-[var(--dt-text-secondary)] border border-[var(--dt-border)] hover:border-[var(--dt-border-strong)]',
           ].join(' ')}
         >
-          <Power size={13} strokeWidth={enabled ? 2.5 : 2} className={`transition-transform duration-300 ${enabled ? 'rotate-0' : '-rotate-90'}`} />
+          {unlockSeconds !== null ? (
+            <span>{unlockSeconds}</span>
+          ) : (
+            <Power size={13} strokeWidth={enabled ? 2.5 : 2} className={`transition-transform duration-300 ${enabled ? 'rotate-0' : '-rotate-90'}`} />
+          )}
         </button>
       </div>
     </header>

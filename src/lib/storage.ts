@@ -32,6 +32,7 @@ export function isConsecutiveDay(prev: string, today: string): boolean {
 // ---------------------------------------------------------------------------
 
 export type BlockingMode = 'always' | 'timer' | 'schedule' | 'daily-limit';
+export type DailyLimitAction = 'lock-youtube' | 'disable-extension';
 
 export interface FocusConfig {
   blockingMode: BlockingMode;
@@ -44,6 +45,8 @@ export interface FocusConfig {
   dailyLimitMinutes: number;
   dailyUsedSeconds: number;
   dailyResetDate: string;
+  dailyLimitAction: DailyLimitAction;
+  strictMode: boolean;
 }
 
 export const FOCUS_DEFAULTS: FocusConfig = {
@@ -57,6 +60,8 @@ export const FOCUS_DEFAULTS: FocusConfig = {
   dailyLimitMinutes: 60,
   dailyUsedSeconds: 0,
   dailyResetDate: '',
+  dailyLimitAction: 'lock-youtube',
+  strictMode: false,
 };
 
 export interface FocusStats {
@@ -120,6 +125,82 @@ export const DeTubeFocus = {
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === 'local' && changes['focusStats']) {
         callback({ ...STATS_DEFAULTS, ...(changes['focusStats'].newValue as FocusStats) });
+      }
+    });
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Channel Whitelist — channels where DeTube hiding is temporarily paused
+// ---------------------------------------------------------------------------
+
+export function normalizeChannelIdentifier(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    if (trimmed.includes('youtube.com/')) {
+      const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+      const path = url.pathname.replace(/\/+$/, '');
+      const handleMatch = path.match(/^\/(@[^/]+)/);
+      if (handleMatch) return handleMatch[1].toLowerCase();
+      const channelMatch = path.match(/^\/channel\/([^/]+)/);
+      if (channelMatch) return channelMatch[1];
+      const legacyMatch = path.match(/^\/(?:c|user)\/([^/]+)/);
+      if (legacyMatch) return legacyMatch[1].toLowerCase();
+    }
+  } catch { /* fallback to raw string */ }
+
+  if (trimmed.startsWith('/@')) return trimmed.slice(1).toLowerCase();
+  if (trimmed.startsWith('@')) return trimmed.toLowerCase();
+  if (trimmed.startsWith('UC') && trimmed.length >= 20) return trimmed;
+  return `@${trimmed.toLowerCase()}`;
+}
+
+export const DeTubeWhitelist = {
+  get(): Promise<string[]> {
+    return new Promise((resolve) => {
+      chrome.storage.local.get({ whitelistedChannels: [] as string[] }, (items) => {
+        const list = Array.isArray(items['whitelistedChannels'])
+          ? (items['whitelistedChannels'] as string[])
+          : [];
+        resolve(list);
+      });
+    });
+  },
+
+  save(channels: string[]): Promise<void> {
+    const unique = Array.from(
+      new Set(channels.map(normalizeChannelIdentifier).filter(Boolean))
+    );
+    return new Promise((resolve) => {
+      chrome.storage.local.set({ whitelistedChannels: unique }, () => resolve());
+    });
+  },
+
+  async add(raw: string): Promise<string[]> {
+    const normalized = normalizeChannelIdentifier(raw);
+    if (!normalized) return DeTubeWhitelist.get();
+    const current = await DeTubeWhitelist.get();
+    if (current.includes(normalized)) return current;
+    const next = [...current, normalized];
+    await DeTubeWhitelist.save(next);
+    return next;
+  },
+
+  async remove(channel: string): Promise<string[]> {
+    const current = await DeTubeWhitelist.get();
+    const next = current.filter((c) => c !== channel);
+    await DeTubeWhitelist.save(next);
+    return next;
+  },
+
+  onChange(callback: (channels: string[]) => void): void {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local' && changes['whitelistedChannels']) {
+        const next = Array.isArray(changes['whitelistedChannels'].newValue)
+          ? (changes['whitelistedChannels'].newValue as string[])
+          : [];
+        callback(next);
       }
     });
   },
@@ -217,3 +298,85 @@ export const DeTubeStorage = {
     });
   },
 };
+
+// ---------------------------------------------------------------------------
+// Export / Import Backup Helpers
+// ---------------------------------------------------------------------------
+
+export interface DeTubeExportBundle {
+  app: 'detube';
+  schemaVersion: 1;
+  exportedAt: string;
+  settings: Settings;
+  theme: ThemeMode;
+  focusConfig: FocusConfig;
+  whitelistedChannels: string[];
+}
+
+export async function exportDeTubeBundle(): Promise<DeTubeExportBundle> {
+  const [settings, theme, focusConfig, whitelistedChannels] = await Promise.all([
+    DeTubeStorage.getSettings(),
+    DeTubeTheme.get(),
+    DeTubeFocus.getConfig(),
+    DeTubeWhitelist.get(),
+  ]);
+  return {
+    app: 'detube',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    settings,
+    theme,
+    focusConfig,
+    whitelistedChannels,
+  };
+}
+
+export async function importDeTubeBundle(rawJson: string): Promise<{
+  settings: Settings;
+  theme: ThemeMode;
+  focusConfig: FocusConfig;
+  whitelistedChannels: string[];
+}> {
+  const parsed = JSON.parse(rawJson) as Partial<DeTubeExportBundle>;
+  if (!parsed || typeof parsed !== 'object' || parsed.app !== 'detube') {
+    throw new Error('Invalid DeTube backup file');
+  }
+
+  const validKeys = new Set(['enabled', ...ALL_SETTING_KEYS]);
+  const sanitizedSettings: Record<string, boolean> = { ...DEFAULTS };
+  if (parsed.settings && typeof parsed.settings === 'object') {
+    for (const [k, v] of Object.entries(parsed.settings)) {
+      if (validKeys.has(k) && typeof v === 'boolean') {
+        sanitizedSettings[k] = v;
+      }
+    }
+  }
+
+  const validThemes: ThemeMode[] = ['system', 'light', 'dark'];
+  const nextTheme: ThemeMode = validThemes.includes(parsed.theme as ThemeMode)
+    ? (parsed.theme as ThemeMode)
+    : 'system';
+
+  const nextFocus: FocusConfig = {
+    ...FOCUS_DEFAULTS,
+    ...(parsed.focusConfig && typeof parsed.focusConfig === 'object' ? parsed.focusConfig : {}),
+  };
+
+  const nextWhitelist: string[] = Array.isArray(parsed.whitelistedChannels)
+    ? parsed.whitelistedChannels.filter((c): c is string => typeof c === 'string')
+    : [];
+
+  await Promise.all([
+    DeTubeStorage.saveSettings(sanitizedSettings as Partial<Settings>),
+    DeTubeTheme.save(nextTheme),
+    DeTubeFocus.saveConfig(nextFocus),
+    DeTubeWhitelist.save(nextWhitelist),
+  ]);
+
+  return {
+    settings: sanitizedSettings as Settings,
+    theme: nextTheme,
+    focusConfig: nextFocus,
+    whitelistedChannels: await DeTubeWhitelist.get(),
+  };
+}

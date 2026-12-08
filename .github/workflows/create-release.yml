@@ -9,6 +9,7 @@ on:
       - 'CHANGELOG.md'
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -32,7 +33,6 @@ jobs:
             VERSION=$(node -p "require('./metadata.json').version")
           fi
 
-          # Validate version format (semantic versioning)
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "❌ Invalid version format: $VERSION (expected: x.y.z)"
             exit 1
@@ -46,14 +46,12 @@ jobs:
         id: check_release
         run: |
           TAG="v${{ steps.version.outputs.version }}"
-
-          # Check if GitHub Release exists (not just local tag)
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "exists=true" >> $GITHUB_OUTPUT
-            echo "✅ Release $TAG already exists"
+            echo "✅ Release $TAG already exists — will update assets"
           else
             echo "exists=false" >> $GITHUB_OUTPUT
-            echo "📦 Release $TAG does not exist, will create it"
+            echo "📦 Release $TAG does not exist — will create it"
           fi
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -67,16 +65,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build CSS
-        run: node scripts/build-css.js
-
-      - name: Build extension for all browsers
+      - name: Build CSS & all browser targets
         run: |
+          node scripts/build-css.js
           for browser in chrome firefox edge safari opera; do
             TARGET_BROWSER=$browser node node_modules/.bin/vite build
           done
 
-      - name: Package extension zips and generate SHA-256 checksums
+      - name: Verify build outputs
+        run: node scripts/verify-build.js
+
+      - name: Package browser ZIPs and generate SHA256SUMS.txt
         run: node scripts/zip-builds.js
 
       - name: Extract release title and notes from changelog
@@ -85,7 +84,6 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.version }}"
 
-          # Extract changelog header line for this version
           TITLE=$(awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" || $0 ~ "^## " ver {
               sub(/^## /, "");
@@ -94,37 +92,47 @@ jobs:
             }
           ' CHANGELOG.md)
 
-          # Ensure release number is wrapped in brackets: [x.y.z]
           if [[ "$TITLE" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
             TITLE="[${VERSION}]${TITLE#"${VERSION}"}"
           elif [ -z "$TITLE" ]; then
             TITLE="[${VERSION}] - $(date +'%Y-%m-%d')"
           fi
 
-          # Extract changelog body section for this version
           NOTES=$(awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" || $0 ~ "^## " ver {flag=1; next}
             flag && (/^## \[/ || /^## [0-9]/ || /^\[/) {exit}
             flag {print}
           ' CHANGELOG.md | sed -e '/./,$!d')
 
-          # Validate that changelog section is not empty
           if [ -z "$NOTES" ]; then
             echo "❌ No changelog entry found for version $VERSION"
             exit 1
           fi
 
-          echo "title=$TITLE" >> $GITHUB_OUTPUT
-          echo "✅ Release title extracted: $TITLE"
+          INSTALL_GUIDE="
 
-          # Use multiline delimiter syntax for GITHUB_OUTPUT
+---
+
+### 📦 Manual ZIP Installation
+
+Download the ZIP for your browser below, unzip it into a folder, and load it locally:
+
+- **Chrome / Brave / Arc** (\`detube-chrome-v${VERSION}.zip\`): Open \`chrome://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+- **Microsoft Edge** (\`detube-edge-v${VERSION}.zip\`): Open \`edge://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+- **Opera** (\`detube-opera-v${VERSION}.zip\`): Open \`opera://extensions\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+- **Firefox** (\`detube-firefox-v${VERSION}.zip\`): Open \`about:debugging#/runtime/this-firefox\`, click **Load Temporary Add-on...**, and select \`manifest.json\` inside the extracted folder.
+- **Apple Safari (macOS)**: Safari extensions require local Xcode building on Mac — follow [SAFARI.md](https://github.com/THANSHEER/detube/blob/main/SAFARI.md)."
+
+          FULL_NOTES="${NOTES}${INSTALL_GUIDE}"
+
+          echo "title=$TITLE" >> $GITHUB_OUTPUT
           EOF=$(od -An -tx1 -N8 /dev/urandom | tr -d ' ')
           echo "notes<<$EOF" >> $GITHUB_OUTPUT
-          echo "$NOTES" >> $GITHUB_OUTPUT
+          echo "$FULL_NOTES" >> $GITHUB_OUTPUT
           echo "$EOF" >> $GITHUB_OUTPUT
-          echo "✅ Release notes extracted successfully"
+          echo "✅ Release title and notes prepared"
 
-      - name: Create GitHub Release with Assets
+      - name: Create GitHub Release with Browser ZIPs
         if: steps.check_release.outputs.exists == 'false'
         run: |
           gh release create \
@@ -132,9 +140,12 @@ jobs:
             --title "$RELEASE_TITLE" \
             --notes "$RELEASE_NOTES" \
             --latest \
-            "detube-${RELEASE_VERSION}.zip" \
-            "detube-${RELEASE_VERSION}.zip.sha256"
-          echo "✅ Release $RELEASE_TAG with title '$RELEASE_TITLE' created successfully"
+            "detube-chrome-v${RELEASE_VERSION}.zip" \
+            "detube-firefox-v${RELEASE_VERSION}.zip" \
+            "detube-edge-v${RELEASE_VERSION}.zip" \
+            "detube-opera-v${RELEASE_VERSION}.zip" \
+            "SHA256SUMS.txt"
+          echo "✅ Release $RELEASE_TAG created with all 4 browser ZIPs"
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
@@ -147,9 +158,13 @@ jobs:
         run: |
           gh release upload \
             "${{ steps.version.outputs.tag }}" \
-            "detube-${{ steps.version.outputs.version }}.zip" \
-            "detube-${{ steps.version.outputs.version }}.zip.sha256" \
+            "detube-chrome-v${RELEASE_VERSION}.zip" \
+            "detube-firefox-v${RELEASE_VERSION}.zip" \
+            "detube-edge-v${RELEASE_VERSION}.zip" \
+            "detube-opera-v${RELEASE_VERSION}.zip" \
+            "SHA256SUMS.txt" \
             --clobber
-          echo "✅ Updated release assets and SHA-256 checksums for ${{ steps.version.outputs.tag }}"
+          echo "✅ Updated release assets for ${{ steps.version.outputs.tag }}"
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}

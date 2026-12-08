@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a new YouTube toggle, Focus Mode improvement, or UI enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to see in DeTube?
+      description: Describe the YouTube element or focus workflow you want to control.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why is this helpful?
+      description: How does it help reduce distractions on YouTube?

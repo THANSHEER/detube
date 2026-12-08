@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.6.0] - 2026-12-08
+
+### Features
+- **9 New Distraction-Free Toggles (81 total)**:
+  - **Header**: Hide YouTube Logo (`hideYouTubeLogo`)
+  - **Home & Search**: Hide Promoted & Extra Shelves (`hideHomeFeedAds`), Hide Search Clutter & Shorts (`hideSearchShorts`), and Blur Video Thumbnails (`blurThumbnails`)
+  - **Video Page**: Hide Player Autoplay Toggle (`hidePlayerAutoplay`), Hide Info Cards & Pause Overlay (`hidePlayerInfoCards`), Hide Live Chat (`hideLiveChat`), and Hide Views & Upload Date (`hideVideoMeta`)
+  - **Shorts**: Redirect Shorts to standard watch player (`redirectShorts`) without player flash
+- **Quick Focus Presets**: One-click **Minimal**, **Study**, **Search Only**, and **Zero Shorts** presets in the Focus panel.
+- **Strict Focus Lock**: Optional 5-second unlock countdown before disabling DeTube or stopping an active Timer/Schedule session.
+- **Daily Limit Lockout Mode**: Choose between **Lock YT** (full-screen distraction-free lockout overlay + pauses playback when limit is hit) or **Pause** (disable extension hiding).
+- **Channel Whitelist**: Pause DeTube hiding on chosen `@handle` or channel IDs, with a 1-click *Whitelist current channel* action when browsing YouTube.
+- **Per-Section Bulk Toggle**: Added `All` / `Clear` action in section headers to toggle every rule in a section at once.
+- **Backup & Restore (JSON)**: Export/download and inline-import settings, theme, Focus configuration, and channel whitelist without leaving the popup.
+- **Keyboard Shortcuts**: Added `Alt+Shift+D` (`_execute_action`) to open DeTube and `Alt+Shift+X` (`toggle-detube`) to toggle DeTube on or off.
+- **Direct GitHub Bug Reporting**: Added an in-popup Bug Report form in Settings and a persistent **Report bug** action in the popup footer that pre-fills `.github/ISSUE_TEMPLATE/bug_report.yml` directly on GitHub Issues (with optional local diagnostics).
+- **Dedicated Sponsor Footer**: Added a persistent footer bar with a highlighted **Buy me a coffee** button (animated inline SVG cup, zero external network requests).
+- **GitHub Pages Website & Multi-Browser Release ZIPs**: Added the static `site/` website with automated GitHub Pages deployment, removed all `geekstash.dev` references, updated GitHub Releases to publish separate ZIPs (`chrome`, `firefox`, `edge`, `opera`) + `SHA256SUMS.txt`, and added [SAFARI.md](SAFARI.md) for macOS users.
+
+### Fixes
+- **Chrome Popup Collapse (~36×36px Box)**: Fixed circular `max-width` media query + `contain: layout paint` sizing conflicts in `global.css`, scoped standalone options tabs via `?view=tab`, and removed external Google Fonts stylesheet requests for instant offline-safe popup startup.
+
 ## [3.5.1] - 2026-12-07
 
 ### Fixes
@@ -151,7 +173,8 @@ All notable changes to this project will be documented in this file.
 - **Content Filtering**: Basic controls to customize what you see on YouTube
 - Basic interface for enabling/disabling filters
 
-[Unreleased]: https://github.com/THANSHEER/detube/compare/v3.5.1...HEAD
+[Unreleased]: https://github.com/THANSHEER/detube/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/THANSHEER/detube/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/THANSHEER/detube/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/THANSHEER/detube/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/THANSHEER/detube/compare/v3.3.0...v3.4.0

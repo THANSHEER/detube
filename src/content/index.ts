@@ -11,7 +11,17 @@
  */
 
 import { SETTING_TO_CSS_CLASS } from '../lib/config';
-import { Settings, DEFAULTS, DeTubeStorage } from '../lib/storage';
+import {
+  Settings,
+  DEFAULTS,
+  DeTubeStorage,
+  DeTubeFocus,
+  DeTubeWhitelist,
+  FOCUS_DEFAULTS,
+  getLocalDateString,
+  normalizeChannelIdentifier,
+  type FocusConfig,
+} from '../lib/storage';
 
 // ---------------------------------------------------------------------------
 // Engine
@@ -19,8 +29,11 @@ import { Settings, DEFAULTS, DeTubeStorage } from '../lib/storage';
 
 class DeTubeEngine {
   private settings: Settings = { ...DEFAULTS };
+  private focusConfig: FocusConfig = { ...FOCUS_DEFAULTS };
+  private whitelist: string[] = [];
   private isApplying = false;
   private applyScheduled = false;
+  private lockOverlayEl: HTMLElement | null = null;
 
   constructor() {
     this.init().catch((err) => {
@@ -36,16 +49,34 @@ class DeTubeEngine {
     console.log('🕹️ DeTube: Initializing...');
 
     try {
-      this.settings = await DeTubeStorage.getSettings();
+      const [settings, focusConfig, whitelist] = await Promise.all([
+        DeTubeStorage.getSettings(),
+        DeTubeFocus.getConfig(),
+        DeTubeWhitelist.get(),
+      ]);
+      this.settings = settings;
+      this.focusConfig = focusConfig;
+      this.whitelist = whitelist;
+
       console.log('📊 DeTube: Settings loaded:', this.settings.enabled ? 'ON' : 'OFF');
 
-      // Apply immediately
+      // Apply immediately (and check Shorts redirect / Daily Limit lock)
       this.applyAll();
 
       // Listen for settings changes from popup
       DeTubeStorage.onChanged((changes) => {
         console.log('⚡ DeTube: Settings changed:', changes);
         Object.assign(this.settings, changes);
+        this.scheduleApply();
+      });
+
+      DeTubeFocus.onFocusChanged((config) => {
+        this.focusConfig = config;
+        this.scheduleApply();
+      });
+
+      DeTubeWhitelist.onChange((channels) => {
+        this.whitelist = channels;
         this.scheduleApply();
       });
 
@@ -56,6 +87,156 @@ class DeTubeEngine {
     } catch (error) {
       console.error('❌ DeTube: Storage error:', error);
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Channel Whitelist & Shorts Redirect Helpers
+  // -------------------------------------------------------------------------
+
+  public getCurrentChannelInfo(): { id: string; label: string } | null {
+    const path = window.location.pathname;
+    const handleMatch = path.match(/^\/(@[^/?#]+)/);
+    if (handleMatch) {
+      return { id: normalizeChannelIdentifier(handleMatch[1]), label: handleMatch[1] };
+    }
+    const channelMatch = path.match(/^\/channel\/([^/?#]+)/);
+    if (channelMatch) {
+      return { id: channelMatch[1], label: channelMatch[1] };
+    }
+
+    // On watch pages, inspect owner link in DOM
+    const ownerLink = document.querySelector<HTMLAnchorElement>(
+      'ytd-watch-metadata #channel-name a, ytd-video-owner-renderer a.yt-simple-endpoint[href^="/@"], ytd-video-owner-renderer a.yt-simple-endpoint[href^="/channel/"], .ytm-slim-owner-icon-and-title a'
+    );
+    if (ownerLink) {
+      const href = ownerLink.getAttribute('href') || '';
+      const hMatch = href.match(/^\/(@[^/?#]+)/);
+      if (hMatch) {
+        const name = ownerLink.textContent?.trim() || hMatch[1];
+        return { id: normalizeChannelIdentifier(hMatch[1]), label: name };
+      }
+      const cMatch = href.match(/^\/channel\/([^/?#]+)/);
+      if (cMatch) {
+        const name = ownerLink.textContent?.trim() || cMatch[1];
+        return { id: cMatch[1], label: name };
+      }
+    }
+    return null;
+  }
+
+  private isWhitelistedPage(): boolean {
+    if (this.whitelist.length === 0) return false;
+    const info = this.getCurrentChannelInfo();
+    if (!info) return false;
+    return this.whitelist.includes(info.id);
+  }
+
+  private maybeRedirectShorts(): boolean {
+    if (!this.settings.enabled || !this.settings.redirectShorts) return false;
+    if (this.isWhitelistedPage()) return false;
+
+    const match = window.location.pathname.match(/^\/shorts\/([^/?#]+)/);
+    if (match?.[1]) {
+      const targetUrl = `${window.location.origin}/watch?v=${encodeURIComponent(match[1])}`;
+      window.location.replace(targetUrl);
+      return true;
+    }
+    return false;
+  }
+
+  // -------------------------------------------------------------------------
+  // Daily Limit Lockout Overlay
+  // -------------------------------------------------------------------------
+
+  private isDailyLimitLocked(): boolean {
+    if (!this.settings.enabled) return false;
+    if (this.focusConfig.blockingMode !== 'daily-limit') return false;
+    if (this.focusConfig.dailyLimitAction !== 'lock-youtube') return false;
+    if (this.focusConfig.dailyLimitMinutes <= 0) return false;
+    const today = getLocalDateString();
+    const usedSec = this.focusConfig.dailyResetDate === today ? this.focusConfig.dailyUsedSeconds : 0;
+    return usedSec >= this.focusConfig.dailyLimitMinutes * 60;
+  }
+
+  private syncLockOverlay(): void {
+    const shouldLock = this.isDailyLimitLocked();
+    if (!shouldLock) {
+      if (this.lockOverlayEl) {
+        this.lockOverlayEl.remove();
+        this.lockOverlayEl = null;
+      }
+      return;
+    }
+
+    // Pause active playback when daily limit is reached
+    document.querySelectorAll('video').forEach((v) => {
+      if (!v.paused) {
+        try { v.pause(); } catch { /* ignore */ }
+      }
+    });
+
+    if (this.lockOverlayEl && document.documentElement.contains(this.lockOverlayEl)) {
+      return;
+    }
+
+    const host = document.createElement('div');
+    host.id = 'detube-daily-limit-overlay';
+    host.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'z-index:2147483647',
+      'background:rgba(10,10,12,0.96)',
+      'backdrop-filter:blur(12px)',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'padding:24px',
+      'font-family:Inter,system-ui,-apple-system,sans-serif',
+      'color:#ffffff',
+    ].join(';');
+
+    const card = document.createElement('div');
+    card.style.cssText = [
+      'max-width:400px',
+      'width:100%',
+      'background:#1a1a1e',
+      'border:1px solid rgba(255,255,255,0.1)',
+      'border-radius:16px',
+      'padding:28px 24px',
+      'text-align:center',
+      'box-shadow:0 20px 50px rgba(0,0,0,0.6)',
+    ].join(';');
+
+    const badge = document.createElement('div');
+    badge.textContent = 'DeTube Focus';
+    badge.style.cssText = [
+      'display:inline-block',
+      'font-size:11px',
+      'font-weight:700',
+      'letter-spacing:0.1em',
+      'text-transform:uppercase',
+      'color:#ff4d4d',
+      'background:rgba(255,0,0,0.12)',
+      'border:1px solid rgba(255,0,0,0.25)',
+      'border-radius:999px',
+      'padding:4px 10px',
+      'margin-bottom:14px',
+    ].join(';');
+
+    const title = document.createElement('h1');
+    title.textContent = 'Daily YouTube Limit Reached';
+    title.style.cssText = 'font-size:20px;font-weight:700;margin:0 0 8px;color:#ffffff;';
+
+    const desc = document.createElement('p');
+    desc.textContent = `You have reached your ${this.focusConfig.dailyLimitMinutes}-minute daily YouTube allowance. Your limit resets at local midnight, or you can adjust it in the DeTube extension popup.`;
+    desc.style.cssText = 'font-size:13px;line-height:1.55;color:#a1a1b5;margin:0;';
+
+    card.appendChild(badge);
+    card.appendChild(title);
+    card.appendChild(desc);
+    host.appendChild(card);
+    document.documentElement.appendChild(host);
+    this.lockOverlayEl = host;
   }
 
   // -------------------------------------------------------------------------
@@ -82,9 +263,12 @@ class DeTubeEngine {
     this.isApplying = true;
 
     try {
+      this.syncLockOverlay();
+      if (this.maybeRedirectShorts()) return;
+
       const html = document.documentElement;
 
-      if (!this.settings.enabled) {
+      if (!this.settings.enabled || this.isWhitelistedPage()) {
         this.removeAllClasses();
         return;
       }
@@ -122,7 +306,7 @@ class DeTubeEngine {
   }
 
   /**
-   * Remove all dt-* classes (used when extension is disabled).
+   * Remove all dt-* classes (used when extension is disabled or channel whitelisted).
    */
   private removeAllClasses(): void {
     const html = document.documentElement;
@@ -147,7 +331,7 @@ class DeTubeEngine {
           const hasDtClasses = Array.from(document.documentElement.classList).some((c) =>
             c.startsWith('dt-')
           );
-          if (!hasDtClasses) {
+          if (!hasDtClasses && !this.isWhitelistedPage()) {
             this.scheduleApply();
             break;
           }
@@ -164,9 +348,14 @@ class DeTubeEngine {
     const handleNavigation = () => {
       if (this.settings.enabled) {
         this.scheduleApply();
+        // Watch page metadata renders slightly after navigation; re-check whitelist shortly after
+        if (this.whitelist.length > 0) {
+          window.setTimeout(() => this.scheduleApply(), 600);
+        }
       }
     };
 
+    window.addEventListener('yt-navigate-start', handleNavigation);
     window.addEventListener('yt-navigate-finish', handleNavigation);
     window.addEventListener('yt-page-data-updated', handleNavigation);
     window.addEventListener('popstate', handleNavigation);
@@ -177,7 +366,7 @@ class DeTubeEngine {
 // Bootstrap
 // ---------------------------------------------------------------------------
 
-new DeTubeEngine();
+const engine = new DeTubeEngine();
 
 // ---------------------------------------------------------------------------
 // Daily usage tracking — reports every 30s when page is visible
@@ -186,6 +375,7 @@ new DeTubeEngine();
 
 window.setInterval(() => {
   if (document.hidden) return;
+  if (document.getElementById('detube-daily-limit-overlay')) return;
   try {
     chrome.runtime.sendMessage({ action: 'addUsageTime', seconds: 30 }, () => {
       if (chrome.runtime.lastError) { /* background may be inactive — ignore */ }
@@ -196,7 +386,7 @@ window.setInterval(() => {
 }, 30000);
 
 // ---------------------------------------------------------------------------
-// Message handler — popup queries login state from the active page
+// Message handler — popup queries login state & active channel info
 // ---------------------------------------------------------------------------
 
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
@@ -214,5 +404,7 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
     const isLoggedIn = !!avatar && !signinPromo && !signinButton;
 
     sendResponse({ isLoggedIn, url: window.location.href });
+  } else if (request.action === 'getChannelInfo') {
+    sendResponse({ channel: engine.getCurrentChannelInfo() });
   }
 });

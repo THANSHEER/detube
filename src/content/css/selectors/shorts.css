@@ -5,6 +5,13 @@
  * All rules are applied via CSS classes toggled on <html> by the content script.
  */
 
+/* ── Redirect Shorts to Video ────────────────────────────────────── */
+/* Hides Shorts player before redirect completes to prevent flash */
+html.dt-redirect-shorts ytd-shorts,
+html.dt-redirect-shorts ytm-shorts-player-renderer {
+  display: none !important;
+}
+
 /* ── Hide Autoplay Next ──────────────────────────────────────────── */
 /* Hides the next-shorts autoplay button overlay */
 html.dt-hide-shorts-autoplay ytd-reel-video-renderer .reel-player-overlay-renderer,
