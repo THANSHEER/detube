@@ -7,8 +7,7 @@ on:
     paths:
       - 'metadata.json'
       - 'CHANGELOG.md'
-    tags:
-      - 'v*'
+      - '.github/workflows/create-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -81,56 +80,56 @@ jobs:
       - name: Extract release title and notes from changelog
         if: steps.check_release.outputs.exists == 'false'
         id: release_notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-
-          TITLE=$(awk -v ver="$VERSION" '
-            $0 ~ "^## \\[" ver "\\]" || $0 ~ "^## " ver {
-              sub(/^## /, "");
-              print;
-              exit;
+          node -e '
+            const fs = require("fs");
+            const ver = process.env.VERSION;
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            let title = "";
+            let capturing = false;
+            const body = [];
+            for (const line of lines) {
+              if (!capturing && (line.startsWith(`## [${ver}]`) || line.startsWith(`## ${ver}`))) {
+                title = line.replace(/^##\s+/, "").trim();
+                capturing = true;
+                continue;
+              }
+              if (capturing) {
+                if (/^##\s/.test(line) || /^\[.+\]:\s/.test(line)) break;
+                body.push(line);
+              }
             }
-          ' CHANGELOG.md)
-
-          if [[ "$TITLE" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
-            TITLE="[${VERSION}]${TITLE#"${VERSION}"}"
-          elif [ -z "$TITLE" ]; then
-            TITLE="[${VERSION}] - $(date +'%Y-%m-%d')"
-          fi
-
-          NOTES=$(awk -v ver="$VERSION" '
-            $0 ~ "^## \\[" ver "\\]" || $0 ~ "^## " ver {flag=1; next}
-            flag && (/^## \[/ || /^## [0-9]/ || /^\[/) {exit}
-            flag {print}
-          ' CHANGELOG.md | sed -e '/./,$!d')
-
-          if [ -z "$NOTES" ]; then
-            echo "❌ No changelog entry found for version $VERSION"
-            exit 1
-          fi
-
-          INSTALL_GUIDE="
-
----
-
-### 📦 Manual ZIP Installation
-
-Download the ZIP for your browser below, unzip it into a folder, and load it locally:
-
-- **Chrome / Brave / Arc** (\`detube-chrome-v${VERSION}.zip\`): Open \`chrome://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
-- **Microsoft Edge** (\`detube-edge-v${VERSION}.zip\`): Open \`edge://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
-- **Opera** (\`detube-opera-v${VERSION}.zip\`): Open \`opera://extensions\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
-- **Firefox** (\`detube-firefox-v${VERSION}.zip\`): Open \`about:debugging#/runtime/this-firefox\`, click **Load Temporary Add-on...**, and select \`manifest.json\` inside the extracted folder.
-- **Apple Safari (macOS)**: Safari extensions require local Xcode building on Mac — follow [SAFARI.md](https://github.com/THANSHEER/detube/blob/main/SAFARI.md)."
-
-          FULL_NOTES="${NOTES}${INSTALL_GUIDE}"
-
-          echo "title=$TITLE" >> $GITHUB_OUTPUT
-          EOF=$(od -An -tx1 -N8 /dev/urandom | tr -d ' ')
-          echo "notes<<$EOF" >> $GITHUB_OUTPUT
-          echo "$FULL_NOTES" >> $GITHUB_OUTPUT
-          echo "$EOF" >> $GITHUB_OUTPUT
-          echo "✅ Release title and notes prepared"
+            const notes = body.join("\n").trim();
+            if (!notes) {
+              console.error(`❌ No changelog entry found for version ${ver}`);
+              process.exit(1);
+            }
+            if (/^\d+\.\d+\.\d+/.test(title)) {
+              title = `[${ver}]${title.slice(ver.length)}`;
+            } else if (!title) {
+              title = `[${ver}] - ${new Date().toISOString().slice(0, 10)}`;
+            }
+            const installGuide = [
+              "",
+              "---",
+              "",
+              "### 📦 Manual ZIP Installation",
+              "",
+              "Download the ZIP for your browser below, unzip it into a folder, and load it locally:",
+              "",
+              `- **Chrome / Brave / Arc** (\`detube-chrome-v${ver}.zip\`): Open \`chrome://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.`,
+              `- **Microsoft Edge** (\`detube-edge-v${ver}.zip\`): Open \`edge://extensions/\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.`,
+              `- **Opera** (\`detube-opera-v${ver}.zip\`): Open \`opera://extensions\`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.`,
+              `- **Firefox** (\`detube-firefox-v${ver}.zip\`): Open \`about:debugging#/runtime/this-firefox\`, click **Load Temporary Add-on...**, and select \`manifest.json\` inside the extracted folder.`,
+              "- **Apple Safari (macOS)**: Safari extensions require local Xcode building on Mac — follow [SAFARI.md](https://github.com/THANSHEER/detube/blob/main/SAFARI.md)."
+            ].join("\n");
+            const fullNotes = `${notes}\n${installGuide}`;
+            const delim = "EOF_" + Math.random().toString(36).slice(2);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `title=${title}\nnotes<<${delim}\n${fullNotes}\n${delim}\n`);
+            console.log(`✅ Extracted release title: ${title}`);
+          '
 
       - name: Create GitHub Release with Browser ZIPs
         if: steps.check_release.outputs.exists == 'false'
