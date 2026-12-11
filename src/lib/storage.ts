@@ -300,6 +300,64 @@ export const DeTubeStorage = {
 };
 
 // ---------------------------------------------------------------------------
+// Productivity Config (Keyword Filter, Intentional Prompt, Default Speed)
+// ---------------------------------------------------------------------------
+
+export interface ProductivityConfig {
+  blockedKeywords: string[];
+  intentionalPrompt: string;
+  defaultPlaybackSpeed: number;
+}
+
+export const PRODUCTIVITY_DEFAULTS: ProductivityConfig = {
+  blockedKeywords: [],
+  intentionalPrompt: 'What are you here to learn?',
+  defaultPlaybackSpeed: 1,
+};
+
+export const DeTubeProductivity = {
+  getConfig(): Promise<ProductivityConfig> {
+    return new Promise((resolve) => {
+      chrome.storage.local.get({ productivityConfig: PRODUCTIVITY_DEFAULTS }, (items) => {
+        const stored = items['productivityConfig'] as Partial<ProductivityConfig> | undefined;
+        resolve({
+          ...PRODUCTIVITY_DEFAULTS,
+          ...stored,
+          blockedKeywords: Array.isArray(stored?.blockedKeywords) ? stored.blockedKeywords : [],
+        });
+      });
+    });
+  },
+
+  saveConfig(patch: Partial<ProductivityConfig>): Promise<void> {
+    return new Promise((resolve) => {
+      DeTubeProductivity.getConfig().then((current) => {
+        const next: ProductivityConfig = { ...current, ...patch };
+        if (patch.blockedKeywords) {
+          next.blockedKeywords = Array.from(
+            new Set(patch.blockedKeywords.map((k) => k.trim().toLowerCase()).filter(Boolean))
+          );
+        }
+        chrome.storage.local.set({ productivityConfig: next }, () => resolve());
+      });
+    });
+  },
+
+  onChanged(callback: (config: ProductivityConfig) => void): void {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local' && changes['productivityConfig']) {
+        const stored = changes['productivityConfig'].newValue as Partial<ProductivityConfig> | undefined;
+        callback({
+          ...PRODUCTIVITY_DEFAULTS,
+          ...stored,
+          blockedKeywords: Array.isArray(stored?.blockedKeywords) ? stored.blockedKeywords : [],
+        });
+      }
+    });
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Export / Import Backup Helpers
 // ---------------------------------------------------------------------------
 
@@ -311,14 +369,16 @@ export interface DeTubeExportBundle {
   theme: ThemeMode;
   focusConfig: FocusConfig;
   whitelistedChannels: string[];
+  productivityConfig?: ProductivityConfig;
 }
 
 export async function exportDeTubeBundle(): Promise<DeTubeExportBundle> {
-  const [settings, theme, focusConfig, whitelistedChannels] = await Promise.all([
+  const [settings, theme, focusConfig, whitelistedChannels, productivityConfig] = await Promise.all([
     DeTubeStorage.getSettings(),
     DeTubeTheme.get(),
     DeTubeFocus.getConfig(),
     DeTubeWhitelist.get(),
+    DeTubeProductivity.getConfig(),
   ]);
   return {
     app: 'detube',
@@ -328,6 +388,7 @@ export async function exportDeTubeBundle(): Promise<DeTubeExportBundle> {
     theme,
     focusConfig,
     whitelistedChannels,
+    productivityConfig,
   };
 }
 
@@ -336,6 +397,7 @@ export async function importDeTubeBundle(rawJson: string): Promise<{
   theme: ThemeMode;
   focusConfig: FocusConfig;
   whitelistedChannels: string[];
+  productivityConfig: ProductivityConfig;
 }> {
   const parsed = JSON.parse(rawJson) as Partial<DeTubeExportBundle>;
   if (!parsed || typeof parsed !== 'object' || parsed.app !== 'detube') {
@@ -366,11 +428,19 @@ export async function importDeTubeBundle(rawJson: string): Promise<{
     ? parsed.whitelistedChannels.filter((c): c is string => typeof c === 'string')
     : [];
 
+  const nextProductivity: ProductivityConfig = {
+    ...PRODUCTIVITY_DEFAULTS,
+    ...(parsed.productivityConfig && typeof parsed.productivityConfig === 'object'
+      ? parsed.productivityConfig
+      : {}),
+  };
+
   await Promise.all([
     DeTubeStorage.saveSettings(sanitizedSettings as Partial<Settings>),
     DeTubeTheme.save(nextTheme),
     DeTubeFocus.saveConfig(nextFocus),
     DeTubeWhitelist.save(nextWhitelist),
+    DeTubeProductivity.saveConfig(nextProductivity),
   ]);
 
   return {
@@ -378,5 +448,6 @@ export async function importDeTubeBundle(rawJson: string): Promise<{
     theme: nextTheme,
     focusConfig: nextFocus,
     whitelistedChannels: await DeTubeWhitelist.get(),
+    productivityConfig: await DeTubeProductivity.getConfig(),
   };
 }

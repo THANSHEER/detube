@@ -17,10 +17,13 @@ import {
   DeTubeStorage,
   DeTubeFocus,
   DeTubeWhitelist,
+  DeTubeProductivity,
   FOCUS_DEFAULTS,
+  PRODUCTIVITY_DEFAULTS,
   getLocalDateString,
   normalizeChannelIdentifier,
   type FocusConfig,
+  type ProductivityConfig,
 } from '../lib/storage';
 
 // ---------------------------------------------------------------------------
@@ -30,10 +33,13 @@ import {
 class DeTubeEngine {
   private settings: Settings = { ...DEFAULTS };
   private focusConfig: FocusConfig = { ...FOCUS_DEFAULTS };
+  private productivityConfig: ProductivityConfig = { ...PRODUCTIVITY_DEFAULTS };
   private whitelist: string[] = [];
   private isApplying = false;
   private applyScheduled = false;
   private lockOverlayEl: HTMLElement | null = null;
+  private intentionalSearchEl: HTMLElement | null = null;
+  private lastWatchVideoId: string | null = null;
 
   constructor() {
     this.init().catch((err) => {
@@ -49,14 +55,16 @@ class DeTubeEngine {
     console.log('🕹️ DeTube: Initializing...');
 
     try {
-      const [settings, focusConfig, whitelist] = await Promise.all([
+      const [settings, focusConfig, whitelist, productivityConfig] = await Promise.all([
         DeTubeStorage.getSettings(),
         DeTubeFocus.getConfig(),
         DeTubeWhitelist.get(),
+        DeTubeProductivity.getConfig(),
       ]);
       this.settings = settings;
       this.focusConfig = focusConfig;
       this.whitelist = whitelist;
+      this.productivityConfig = productivityConfig;
 
       console.log('📊 DeTube: Settings loaded:', this.settings.enabled ? 'ON' : 'OFF');
 
@@ -77,6 +85,12 @@ class DeTubeEngine {
 
       DeTubeWhitelist.onChange((channels) => {
         this.whitelist = channels;
+        this.scheduleApply();
+      });
+
+      DeTubeProductivity.onChanged((config) => {
+        this.productivityConfig = config;
+        this.lastWatchVideoId = null; // allow re-applying speed if changed
         this.scheduleApply();
       });
 
@@ -142,6 +156,198 @@ class DeTubeEngine {
       return true;
     }
     return false;
+  }
+
+  private maybeRedirectHome(): boolean {
+    if (!this.settings.enabled || !this.settings.redirectHomeToSubs) return false;
+    if (this.isWhitelistedPage()) return false;
+
+    if (window.location.pathname === '/' || window.location.pathname === '') {
+      window.location.replace(`${window.location.origin}/feed/subscriptions`);
+      return true;
+    }
+    return false;
+  }
+
+  // -------------------------------------------------------------------------
+  // Minimalist Home Search Bar ("Intentional Mode")
+  // -------------------------------------------------------------------------
+
+  private syncIntentionalSearch(): void {
+    const isHome = window.location.pathname === '/' || window.location.pathname === '';
+    const shouldShow =
+      this.settings.enabled &&
+      this.settings.hideHomeRecommendations &&
+      this.settings.intentionalHomeSearch &&
+      !this.settings.redirectHomeToSubs &&
+      !this.isWhitelistedPage() &&
+      isHome;
+
+    if (!shouldShow) {
+      if (this.intentionalSearchEl) {
+        this.intentionalSearchEl.remove();
+        this.intentionalSearchEl = null;
+      }
+      return;
+    }
+
+    const promptText =
+      this.productivityConfig.intentionalPrompt.trim() || 'What are you here to learn?';
+
+    if (this.intentionalSearchEl && document.documentElement.contains(this.intentionalSearchEl)) {
+      const promptNode = this.intentionalSearchEl.querySelector<HTMLElement>('[data-dt-prompt]');
+      if (promptNode && promptNode.textContent !== promptText) {
+        promptNode.textContent = promptText;
+      }
+      return;
+    }
+
+    const container = document.createElement('div');
+    container.id = 'detube-intentional-search';
+    container.style.cssText = [
+      'position:fixed',
+      'top:50%',
+      'left:50%',
+      'transform:translate(-50%,-55%)',
+      'z-index:2000',
+      'width:min(520px,90vw)',
+      'display:flex',
+      'flex-direction:column',
+      'align-items:center',
+      'gap:14px',
+      'padding:24px',
+      'font-family:Roboto,Inter,system-ui,-apple-system,sans-serif',
+    ].join(';');
+
+    const prompt = document.createElement('p');
+    prompt.setAttribute('data-dt-prompt', 'true');
+    prompt.textContent = promptText;
+    prompt.style.cssText = [
+      'margin:0',
+      'font-size:20px',
+      'font-weight:600',
+      'color:var(--yt-spec-text-primary, #f1f1f1)',
+      'text-align:center',
+      'letter-spacing:-0.01em',
+    ].join(';');
+
+    const form = document.createElement('form');
+    form.style.cssText = 'width:100%;display:flex;gap:8px;';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Search YouTube intentionally...';
+    input.setAttribute('aria-label', 'Search YouTube intentionally');
+    input.style.cssText = [
+      'flex:1',
+      'height:44px',
+      'padding:0 16px',
+      'border-radius:22px',
+      'border:1px solid var(--yt-spec-10-percent-layer, rgba(255,255,255,0.18))',
+      'background:var(--yt-spec-raised-background, #181818)',
+      'color:var(--yt-spec-text-primary, #f1f1f1)',
+      'font-size:15px',
+      'outline:none',
+    ].join(';');
+
+    const btn = document.createElement('button');
+    btn.type = 'submit';
+    btn.textContent = 'Search';
+    btn.style.cssText = [
+      'height:44px',
+      'padding:0 20px',
+      'border-radius:22px',
+      'border:none',
+      'background:#ff0000',
+      'color:#ffffff',
+      'font-size:14px',
+      'font-weight:600',
+      'cursor:pointer',
+    ].join(';');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      window.location.href = `${window.location.origin}/results?search_query=${encodeURIComponent(q)}`;
+    });
+
+    form.appendChild(input);
+    form.appendChild(btn);
+    container.appendChild(prompt);
+    container.appendChild(form);
+
+    const mountTarget = document.body || document.documentElement;
+    mountTarget.appendChild(container);
+    this.intentionalSearchEl = container;
+  }
+
+  // -------------------------------------------------------------------------
+  // Title Keyword Filter
+  // -------------------------------------------------------------------------
+
+  private applyKeywordFilter(): void {
+    const keywords = this.productivityConfig.blockedKeywords;
+    const active = this.settings.enabled && !this.isWhitelistedPage() && keywords.length > 0;
+
+    if (!active) {
+      document.querySelectorAll('[data-dt-keyword-hidden="true"]').forEach((el) => {
+        el.removeAttribute('data-dt-keyword-hidden');
+      });
+      return;
+    }
+
+    const cards = document.querySelectorAll<HTMLElement>(
+      'ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model, ytm-video-with-context-renderer'
+    );
+
+    for (const card of cards) {
+      const titleEl = card.querySelector(
+        '#video-title, a#video-title-link, .yt-lockup-metadata-view-model__title, h3, h4'
+      );
+      const titleText = titleEl?.textContent?.toLowerCase() ?? '';
+      const matched = titleText.length > 0 && keywords.some((kw) => titleText.includes(kw));
+      if (matched) {
+        if (card.getAttribute('data-dt-keyword-hidden') !== 'true') {
+          card.setAttribute('data-dt-keyword-hidden', 'true');
+        }
+      } else if (card.hasAttribute('data-dt-keyword-hidden')) {
+        card.removeAttribute('data-dt-keyword-hidden');
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Watch Page Conveniences (Force Theater Mode & Default Playback Speed)
+  // -------------------------------------------------------------------------
+
+  private applyWatchConveniences(): void {
+    if (!this.settings.enabled || this.isWhitelistedPage()) return;
+    if (window.location.pathname !== '/watch') {
+      this.lastWatchVideoId = null;
+      return;
+    }
+
+    const videoId = new URLSearchParams(window.location.search).get('v');
+    if (!videoId || videoId === this.lastWatchVideoId) return;
+
+    const flexy = document.querySelector('ytd-watch-flexy');
+    const video = document.querySelector<HTMLVideoElement>('video.html5-main-video');
+
+    if (this.settings.forceTheaterMode && flexy && !flexy.hasAttribute('theater')) {
+      const sizeBtn = document.querySelector<HTMLButtonElement>('.ytp-size-button');
+      if (sizeBtn) sizeBtn.click();
+    }
+
+    const targetSpeed = this.productivityConfig.defaultPlaybackSpeed;
+    if (targetSpeed && targetSpeed !== 1 && video) {
+      video.playbackRate = targetSpeed;
+    }
+
+    // Mark applied once the player/video element is present
+    if (video || flexy) {
+      this.lastWatchVideoId = videoId;
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -265,6 +471,10 @@ class DeTubeEngine {
     try {
       this.syncLockOverlay();
       if (this.maybeRedirectShorts()) return;
+      if (this.maybeRedirectHome()) return;
+      this.syncIntentionalSearch();
+      this.applyKeywordFilter();
+      this.applyWatchConveniences();
 
       const html = document.documentElement;
 
@@ -359,6 +569,26 @@ class DeTubeEngine {
     window.addEventListener('yt-navigate-finish', handleNavigation);
     window.addEventListener('yt-page-data-updated', handleNavigation);
     window.addEventListener('popstate', handleNavigation);
+
+    // 3. Re-run keyword filter when new feed/search cards stream into the DOM
+    let feedTimer: number | null = null;
+    const feedObserver = new MutationObserver(() => {
+      if (!this.settings.enabled || this.productivityConfig.blockedKeywords.length === 0) return;
+      if (feedTimer !== null) return;
+      feedTimer = window.setTimeout(() => {
+        feedTimer = null;
+        this.applyKeywordFilter();
+      }, 250);
+    });
+    if (document.body) {
+      feedObserver.observe(document.body, { childList: true, subtree: true });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        if (document.body) {
+          feedObserver.observe(document.body, { childList: true, subtree: true });
+        }
+      });
+    }
   }
 }
 

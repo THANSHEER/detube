@@ -3,7 +3,7 @@
   "name": "DeTube",
   "version": "0.0.0",
   "description": "",
-  "permissions": ["storage", "scripting", "tabs", "alarms"],
+  "permissions": ["storage", "scripting", "alarms"],
   "host_permissions": ["*://*.youtube.com/*"],
   "action": {
     "default_popup": "index.html"
