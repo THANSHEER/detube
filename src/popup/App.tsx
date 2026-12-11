@@ -3,11 +3,14 @@ import {
   DeTubeStorage,
   DeTubeTheme,
   DeTubeFocus,
+  DeTubeProductivity,
   FOCUS_DEFAULTS,
+  PRODUCTIVITY_DEFAULTS,
   Settings,
   DEFAULTS,
   type ThemeMode,
   type FocusConfig,
+  type ProductivityConfig,
 } from '../lib/storage';
 import {
   SETTING_REGISTRY,
@@ -205,6 +208,8 @@ const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [focusConfig, setFocusConfig] = useState<FocusConfig>(FOCUS_DEFAULTS);
+  const [productivityConfig, setProductivityConfig] = useState<ProductivityConfig>(PRODUCTIVITY_DEFAULTS);
+  const [keywordInput, setKeywordInput] = useState<string>('');
   const [activeChannel, setActiveChannel] = useState<{ id: string; label: string } | null>(null);
   const [activePageUrl, setActivePageUrl] = useState<string>('');
 
@@ -235,6 +240,8 @@ const App: React.FC = () => {
 
     DeTubeFocus.getConfig().then(setFocusConfig);
     DeTubeFocus.onFocusChanged(setFocusConfig);
+    DeTubeProductivity.getConfig().then(setProductivityConfig);
+    DeTubeProductivity.onChanged(setProductivityConfig);
     DeTubeStorage.onChanged((changes) => {
       setSettings((prev) => {
         const next = { ...prev, ...changes } as Settings;
@@ -738,6 +745,130 @@ const App: React.FC = () => {
             ) : (
               <main key={activeTab} className="dt-body animate-tab-enter space-y-3">
                 {currentSections.map((sec, idx) => renderSection(sec, idx))}
+
+                {/* Home tab: Intentional prompt + Title Keyword Filter */}
+                {activeTab === 'homepage' && (
+                  <div className="space-y-3">
+                    {settings.intentionalHomeSearch && (
+                      <div className="bg-[var(--dt-surface-raised)] border border-[var(--dt-border)] rounded-[var(--dt-radius)] p-2.5 space-y-1.5">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--dt-text-muted)]">
+                          Home Search Prompt
+                        </label>
+                        <input
+                          type="text"
+                          value={productivityConfig.intentionalPrompt}
+                          placeholder="What are you here to learn?"
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setProductivityConfig((p) => ({ ...p, intentionalPrompt: val }));
+                            DeTubeProductivity.saveConfig({ intentionalPrompt: val });
+                          }}
+                          className="w-full px-2.5 py-1.5 text-[11px] rounded-[var(--dt-radius-sm)] bg-[var(--dt-surface)] border border-[var(--dt-border)] text-[var(--dt-text-primary)] outline-none focus:border-[var(--dt-accent)]"
+                        />
+                      </div>
+                    )}
+
+                    <div className="bg-[var(--dt-surface-raised)] border border-[var(--dt-border)] rounded-[var(--dt-radius)] p-2.5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-[var(--dt-text-primary)]">
+                          Title Keyword Filter
+                        </span>
+                        <span className="text-[10px] text-[var(--dt-text-muted)]">
+                          {productivityConfig.blockedKeywords.length} blocked
+                        </span>
+                      </div>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const kw = keywordInput.trim().toLowerCase();
+                          if (!kw) return;
+                          const next = Array.from(new Set([...productivityConfig.blockedKeywords, kw]));
+                          setProductivityConfig((p) => ({ ...p, blockedKeywords: next }));
+                          DeTubeProductivity.saveConfig({ blockedKeywords: next });
+                          setKeywordInput('');
+                        }}
+                        className="flex gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          value={keywordInput}
+                          onChange={(e) => setKeywordInput(e.target.value)}
+                          placeholder="Add word (e.g. shorts, drama)"
+                          className="flex-1 min-w-0 px-2.5 py-1 text-[11px] rounded-[var(--dt-radius-sm)] bg-[var(--dt-surface)] border border-[var(--dt-border)] text-[var(--dt-text-primary)] outline-none focus:border-[var(--dt-accent)]"
+                        />
+                        <button
+                          type="submit"
+                          className="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--dt-radius-sm)] bg-[var(--dt-accent)] text-white border-none cursor-pointer"
+                        >
+                          Add
+                        </button>
+                      </form>
+                      {productivityConfig.blockedKeywords.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {productivityConfig.blockedKeywords.map((kw) => (
+                            <span
+                              key={kw}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full bg-[var(--dt-surface)] border border-[var(--dt-border)] text-[var(--dt-text-secondary)]"
+                            >
+                              {kw}
+                              <button
+                                type="button"
+                                aria-label={`Remove ${kw}`}
+                                onClick={() => {
+                                  const next = productivityConfig.blockedKeywords.filter((k) => k !== kw);
+                                  setProductivityConfig((p) => ({ ...p, blockedKeywords: next }));
+                                  DeTubeProductivity.saveConfig({ blockedKeywords: next });
+                                }}
+                                className="text-[var(--dt-text-muted)] hover:text-[var(--dt-text-primary)] bg-transparent border-none p-0 cursor-pointer flex items-center"
+                              >
+                                <X size={10} />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Video tab: Default Playback Speed */}
+                {activeTab === 'videopage' && (
+                  <div className="bg-[var(--dt-surface-raised)] border border-[var(--dt-border)] rounded-[var(--dt-radius)] p-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-[var(--dt-text-primary)]">
+                        Default Playback Speed
+                      </span>
+                      <span className="text-[10px] text-[var(--dt-text-muted)]">
+                        {productivityConfig.defaultPlaybackSpeed === 1
+                          ? 'Default'
+                          : `${productivityConfig.defaultPlaybackSpeed}×`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-5 gap-1">
+                      {[1, 1.25, 1.5, 1.75, 2].map((speed) => {
+                        const active = productivityConfig.defaultPlaybackSpeed === speed;
+                        return (
+                          <button
+                            key={speed}
+                            type="button"
+                            onClick={() => {
+                              setProductivityConfig((p) => ({ ...p, defaultPlaybackSpeed: speed }));
+                              DeTubeProductivity.saveConfig({ defaultPlaybackSpeed: speed });
+                            }}
+                            className={[
+                              'py-1 text-[10px] font-semibold rounded-[var(--dt-radius-sm)] border cursor-pointer transition-colors',
+                              active
+                                ? 'bg-[var(--dt-accent-soft)] border-[var(--dt-accent-border)] text-[var(--dt-accent)]'
+                                : 'bg-[var(--dt-surface)] border-[var(--dt-border)] text-[var(--dt-text-secondary)] hover:border-[var(--dt-border-strong)]',
+                            ].join(' ')}
+                          >
+                            {speed === 1 ? 'Off' : `${speed}×`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </main>
             )}
           </>

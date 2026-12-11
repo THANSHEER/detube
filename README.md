@@ -17,7 +17,7 @@
     <img src="https://img.shields.io/github/stars/THANSHEER/detube?style=for-the-badge&color=ff0000&labelColor=181717" alt="GitHub stars" />
   </a>
   <a href="https://buymeacoffee.com/thanshi26">
-    <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20Me%20a%20Coffee-thanshi26-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black&labelColor=181717" alt="Buy Me a Coffee" />
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" />
   </a>
 </p>
 

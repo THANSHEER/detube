@@ -118,3 +118,15 @@ html.dt-hide-likes ytm-like-button-renderer,
 html.dt-hide-likes ytm-segmented-like-dislike-button-renderer {
   display: none !important;
 }
+
+/* Hide Merch & Shopping Shelf */
+html.dt-hide-merch-shelf ytd-merch-shelf-renderer,
+html.dt-hide-merch-shelf ytd-product-details-renderer,
+html.dt-hide-merch-shelf #merch-shelf,
+html.dt-hide-merch-shelf .ytp-suggested-action-badge,
+html.dt-hide-merch-shelf ytm-merch-shelf-renderer {
+  display: none !important;
+}
+
+/* JS-driven features (marker for setting registry validation):
+   .dt-force-theater-mode */

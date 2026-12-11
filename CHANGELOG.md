@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.7.0] - 2026-12-11
+
+### Features
+- **5 New Pure CSS Distraction Toggles (89 total settings)**:
+  - **Home & Search**: Hide Home Filter Chips (`hideHomeFilterChips`), Hide "For You" Search Shelves (`hideSearchForYou`), Hide Mixes in Feed & Search (`hideMixes`), and Disable Hover Video Previews (`disableHoverPreviews`)
+  - **Video Page**: Hide Merch & Shopping Shelf (`hideMerchShelf`)
+- **Redirect Home → Subscriptions**: Optionally redirect `youtube.com/` directly to `/feed/subscriptions` (`redirectHomeToSubs`).
+- **Minimalist Home Search Bar ("Intentional Mode")**: Show a clean, centered search box with a customizable prompt on the blank homepage when feed recommendations are hidden (`intentionalHomeSearch`).
+- **Title Keyword Filter**: Block video cards in feeds and search results whose titles match user-defined keywords (`DeTubeProductivity.blockedKeywords`), with removable keyword chips in the Home tab and JSON backup support.
+- **Watch Page Conveniences**: Added **Force Theater Mode** (`forceTheaterMode`) and a 5-step **Default Playback Speed** selector (`Off`, `1.25×`, `1.5×`, `1.75×`, `2×`) in the Video tab, applied once per video navigation without overriding manual mid-video adjustments.
+- **Enriched Focus Presets**: Updated **Minimal** and **Study** quick presets in the Focus panel to include the new distraction-hiding toggles.
+
+### Changes & Fixes
+- **Removed Unnecessary `tabs` Permission**: Removed `"tabs"` from all 5 browser manifests (`chrome`, `firefox`, `edge`, `safari`, `opera`) for cleaner Chrome Web Store / AMO compliance.
+- **Firefox AMO ID Fix**: Restored `detube@geekstash.dev` in `manifest.firefox.json` so existing Firefox users receive seamless extension updates.
+- **README Polish**: Simplified the Buy Me a Coffee badge to remove the username from the badge label.
+
 ## [3.6.0] - 2026-12-08
 
 ### Features
